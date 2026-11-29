@@ -25,6 +25,8 @@ import { logActivity, groupToday } from './wecom-activity.js';
 import { archiveSource, listSources, backfillFromActivity } from './wecom-source-archive.js';
 import { writeStructuredReport } from './wecom-report.js';
 import { queryArchive } from './wecom-archive-query.js';
+import { isUnintelligible } from './chat-intent.js';
+import { isShortFollowup, containsQuestion } from './chat-style.js';
 import { logMedia, formatMediaDigest } from './media-log.js';
 import { searchBili, pickVideo, downloadBili, videoFileName } from './bilibili.js';
 import { findPython } from './tts.js';
@@ -235,6 +237,11 @@ const wecom = new WeComBot({
       text: originalText,
       at: Date.now(),
     });
+
+    // 意图明显不明：只发一个短问，不分析、不猜梗、不谄媚
+    if (!interpreted && !images?.length && isUnintelligible(text)) {
+      return say(pick(['？', '啥意思']));
+    }
 
     if (interpreted) return say(interpreted.reply);
     if (draftRequested) {
@@ -670,6 +677,70 @@ const wecom = new WeComBot({
   },
 });
 
+// 企微连续消息缓冲：同一会话 2 秒内的多条文字，合成一条交给业务层，只回一次。
+const originalWecomOnMessage = wecom.onMessage?.bind(wecom);
+const wecomInbox = new Map();
+const wecomPhotos = new Map();
+if (originalWecomOnMessage) {
+  wecom.onMessage = (msg) => {
+    const key = String(msg?.chatKey || msg?.from || 'wecom');
+    const text = String(msg?.text || '').trim();
+    const images = Array.isArray(msg?.images) ? msg.images : [];
+
+    // 只发照片、没给指示：先攒着；20 秒没有文字再主动问。
+    if (images.length && !text) {
+      const entry = wecomPhotos.get(key) || { images: [], msg, askTimer: null };
+      entry.images.push(...images);
+      entry.msg = msg;
+      clearTimeout(entry.askTimer);
+      entry.askTimer = setTimeout(async () => {
+        const cur = wecomPhotos.get(key);
+        if (cur !== entry) return;
+        try {
+          const target = msg.chattype === 'group' && msg.chatid ? msg.chatid : msg.from;
+          await wecom.sendTo(target, '这些照片要我一起看什么？');
+          logger.info(`企微照片待指示 20 秒，主动问：${key}`);
+        } catch (err) {
+          logger.warn(`企微照片待指示提问失败：${err?.message || err}`);
+        }
+      }, 20000);
+      wecomPhotos.set(key, entry);
+      return null;
+    }
+
+    // 照片之后来了文字指示：把已收到的照片一起交给业务层，只回一次。
+    const photoEntry = wecomPhotos.get(key);
+    if (text && photoEntry) {
+      clearTimeout(photoEntry.askTimer);
+      wecomPhotos.delete(key);
+      const merged = { ...msg, text, images: [...(photoEntry.images || []), ...images] };
+      return originalWecomOnMessage(merged);
+    }
+
+    if (!text || images.length) return originalWecomOnMessage(msg);
+    return new Promise((resolve) => {
+      const entry = wecomInbox.get(key) || { texts: [], msg, timer: null, resolvers: [] };
+      for (const old of entry.resolvers) old(null);
+      entry.texts.push(text);
+      entry.msg = msg;
+      entry.resolvers = [resolve];
+      clearTimeout(entry.timer);
+      entry.timer = setTimeout(async () => {
+        wecomInbox.delete(key);
+        const merged = { ...entry.msg, text: entry.texts.join('\n') };
+        try {
+          const result = await originalWecomOnMessage(merged);
+          for (const r of entry.resolvers) r(result);
+        } catch (err) {
+          logger.warn(`企微合并消息处理失败：${err?.message || err}`);
+          for (const r of entry.resolvers) r(null);
+        }
+      }, 1800);
+      wecomInbox.set(key, entry);
+    });
+  };
+}
+
 const stats = { received: 0, replied: 0, ignored: 0, errors: 0, startedAt: Date.now() };
 const activeJobs = new Map();
 const docJobs = new Map();
@@ -863,6 +934,120 @@ function shouldBatch(text, isPrivate, hasAttachment = false) {
   return true;
 }
 
+const QQ_GROUPS_FILE = path.join(DATA_DIR, 'qq-groups.json');
+const qqKnownGroups = new Set(
+  (() => {
+    try {
+      const raw = JSON.parse(fs.readFileSync(QQ_GROUPS_FILE, 'utf8'));
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch {
+      return [];
+    }
+  })(),
+);
+const qqWelcoming = new Set();
+
+function rememberQQGroup(groupId) {
+  const id = String(groupId || '').trim();
+  if (!id || qqKnownGroups.has(id)) return false;
+  qqKnownGroups.add(id);
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(QQ_GROUPS_FILE, JSON.stringify([...qqKnownGroups], null, 2));
+  } catch (err) {
+    logger.warn(`记录 QQ 群失败：${err.message}`);
+  }
+  return true;
+}
+
+async function welcomeQQGroup(groupId, why = '') {
+  const id = String(groupId || '').trim();
+  if (!id || qqWelcoming.has(id)) return;
+  qqWelcoming.add(id);
+  try {
+    await onebot.sendGroup(id, [
+      '大家好，我是小安 | 智能助手，刚进群',
+      '要查资料、看文件、做文档、传话或提醒，@我 或者叫“小安”就行',
+      why ? `（${why}）` : '',
+    ].filter(Boolean).join('\n'));
+    logger.info(`已向 QQ 群 ${id} 自我介绍`);
+  } catch (err) {
+    logger.warn(`QQ 群 ${id} 自我介绍失败：${err.message}`);
+  } finally {
+    setTimeout(() => qqWelcoming.delete(id), 60000);
+  }
+}
+
+function ensureQQGroupSeen(groupId) {
+  if (!groupId) return;
+  if (rememberQQGroup(groupId)) {
+    welcomeQQGroup(groupId).catch(() => {});
+  }
+}
+
+async function syncQQGroupsOnReady() {
+  try {
+    const res = await onebot.call('get_group_list', {}, 10000);
+    const list = res?.data ?? res ?? [];
+    if (!Array.isArray(list)) return;
+    const knownBefore = qqKnownGroups.size;
+    for (const g of list) {
+      const id = String(g.group_id || g.groupId || '').trim();
+      if (!id) continue;
+      // 第一次启动不批量欢迎所有群；等群里第一次说话时再自我介绍。
+      if (knownBefore === 0) continue;
+      const isNew = rememberQQGroup(id);
+      if (isNew) welcomeQQGroup(id, '刚被拉进群').catch(() => {});
+    }
+    logger.info(`QQ 群清单：${list.length} 个（已记录 ${qqKnownGroups.size} 个）`);
+  } catch (err) {
+    logger.warn(`读取 QQ 群列表失败：${err.message}`);
+  }
+}
+
+async function syncQQContacts() {
+  try {
+    const res = await onebot.call('get_friend_list', {}, 10000);
+    const list = res?.data ?? res ?? [];
+    if (!Array.isArray(list)) return;
+    let changed = 0;
+    for (const f of list) {
+      const uin = f.user_id ?? f.uin ?? f.id;
+      const name = String(f.remark || f.nickname || f.name || '').trim();
+      if (uin && name) {
+        upsertContact(uin, name);
+        changed++;
+      }
+    }
+    logger.info(`QQ 好友清单：${changed} 个（已同步当前昵称）`);
+  } catch (err) {
+    logger.warn(`读取 QQ 好友列表失败：${err.message}`);
+  }
+}
+
+let qqDirectoryTimer = null;
+function startQQDirectorySync() {
+  syncQQContacts().catch(() => {});
+  syncQQGroupsOnReady().catch(() => {});
+  if (qqDirectoryTimer) return;
+  qqDirectoryTimer = setInterval(() => {
+    syncQQContacts().catch(() => {});
+    syncQQGroupsOnReady().catch(() => {});
+  }, 30 * 60 * 1000);
+  qqDirectoryTimer.unref?.();
+}
+
+async function onNotice(event) {
+  if (event?.notice_type !== 'group_increase') return;
+  const selfId = String(onebot.selfId || '');
+  if (!selfId || String(event.user_id || '') !== selfId) return;
+  const groupId = String(event.group_id || '');
+  if (!groupId) return;
+  rememberQQGroup(groupId);
+  logger.info(`机器人被拉进 QQ 群：${groupId}`);
+  await welcomeQQGroup(groupId, '刚被拉进群');
+}
+
 const pendingEvents = new Map();
 
 /** 把私聊里连续发来的消息攒成一条，安静几秒后再处理。 */
@@ -912,18 +1097,41 @@ function tryReminder(text, chatKey) {
 }
 
 function enqueueEvent(chatKey, event) {
-  const entry = pendingEvents.get(chatKey) || { segments: [], timer: null, event };
+  const entry = pendingEvents.get(chatKey) || { segments: [], timer: null, askTimer: null, event };
   entry.segments.push(...(event.message || []).filter(Boolean));
   entry.event = event;
   clearTimeout(entry.timer);
-  const segs = event.message || [];
+  clearTimeout(entry.askTimer);
+  const segs = entry.segments;
   const text = segs.filter((s) => s.type === 'text').map((s) => s.data?.text || '').join('').trim();
-  const hasAttach = segs.some((s) => s.type !== 'text');
+  const hasPhoto = segs.some((s) => s.type === 'image');
+  const hasOther = segs.some((s) => s.type !== 'text' && s.type !== 'image');
+  const photoOnly = hasPhoto && !text && !hasOther;
+
+  // 只发照片、还没给指示：先攒着，等用户把照片发完并说要看什么。
+  // 20 秒还没有文字指示，再主动问一次。
+  if (photoOnly) {
+    entry.askTimer = setTimeout(async () => {
+      const cur = pendingEvents.get(chatKey);
+      if (cur !== entry) return;
+      const nowText = entry.segments.filter((s) => s.type === 'text').map((s) => s.data?.text || '').join('').trim();
+      if (nowText) return;
+      try {
+        await sender.send({ key: chatKey, type: 'private', userId: Number(entry.event.user_id) }, {
+          bubbles: ['这些照片要我一起看什么？'],
+        });
+        logger.info(`照片待指示 20 秒，主动问：${chatKey}`);
+      } catch (err) {
+        logger.warn(`照片待指示提问失败：${err.message}`);
+      }
+    }, 20000);
+    pendingEvents.set(chatKey, entry);
+    return;
+  }
+
   const looksDone = /[。！？!?…~]$/.test(text) || text.length >= 60;
-  // 等一小会儿，让“图片 + 两句话”这种连发尽量并成一次；
-  // 默认 2~3 秒，别让用户等 5~8 秒才看到“正在输入”。
   const configured = Number(cfg.chat?.privateBufferMs);
-  const delay = configured > 0 ? configured : hasAttach ? 2500 : looksDone ? 2000 : 3000;
+  const delay = configured > 0 ? configured : hasOther ? 2500 : text ? 1200 : 2500;
   entry.timer = setTimeout(() => {
     pendingEvents.delete(chatKey);
     onMessage({ ...entry.event, message: entry.segments, __batch: true }).catch((err) =>
@@ -985,6 +1193,7 @@ function isAdmin(qq) {
 
 function allowedPrivate(qq) {
   if (cfg.access.mode === 'open') return true;
+  if (cfg.access.openPrivate) return true;
   if (isAdmin(qq)) return true;
   if ((cfg.access.privateAllow ?? []).some((x) => String(x) === String(qq))) return true;
   const empty =
@@ -1208,12 +1417,18 @@ function wordRequest(message, resolvedTopic) {
   return original + '\n根据对话补充的主题：' + resolved;
 }
 
-function wantDocType(text) {
+function wantDocTypes(text) {
   const t = String(text || '');
-  if (/(ppt|幻灯片|演示文稿|课件)/i.test(t)) return 'ppt';
-  if (/(excel|表格|清单|统计表|流水表)/i.test(t)) return 'excel';
-  if (/(word|文档|报告|方案|总结)/i.test(t)) return 'docx';
-  return '';
+  const kinds = [];
+  if (/(ppt|幻灯片|演示文稿|课件)/i.test(t)) kinds.push('ppt');
+  if (/(excel|表格|清单|统计表|流水表|报价|明细)/i.test(t)) kinds.push('excel');
+  if (/(word|文档|报告|方案|资料|材料)/i.test(t)) kinds.push('docx');
+  if (/总结/.test(t) && /(写|做|生成|整理成|导出|来一?份|出一?份|写一?份)/.test(t)) kinds.push('docx');
+  return [...new Set(kinds)];
+}
+
+function wantDocType(text) {
+  return wantDocTypes(text)[0] || '';
 }
 
 /** 是不是“真的要我做一份文档”，而不是只是提到/回忆某个文件。 */
@@ -1222,9 +1437,14 @@ function wantsDocCreation(text) {
   if (!t) return false;
   // 回忆、提问、引用文件：不做
   if (/(记得|还记得|记不记得|我刚才发|我发给|发给你的|你发的|回忆|想起来|有没有收到|看到了吗)/.test(t)) return false;
-  // 必须有明确的“做/写/生成/整理…”动词
-  if (!/(做|写|生成|整理|汇总|合并|导出|转成|弄|来一?份|来一?个|帮我做|帮我写|做个|写个|生成个)/.test(t)) return false;
-  return Boolean(wantDocType(t));
+  // 纯总结/检查/对账，不是“做文件”：不做
+  const analysisOnly = /(总结|检查|对账|看看|读一下|分析|核对|对比|整理一下|整理这|整理这些)/.test(t);
+  const explicitOutput = /(做成|写成|整理成|汇总成|弄成|搞成|生成|导出|转成|发我|给我|来一?份|来一?个|出一?份|做一个?|写一个?|弄一个?|整一?份?|帮我做|帮我写|做个|写个|生成个)/.test(t);
+  if (analysisOnly && !explicitOutput) return false;
+  // 口语说法也算：弄个文档、整一份报价、搞个方案、写成文件
+  const casual = /(做|写|生成|弄|整|搞|整理|汇总).{0,10}(word|excel|ppt|文档|文件|资料|材料|方案|报告|表格|清单|报价|明细)/i.test(t);
+  if (!explicitOutput && !casual) return false;
+  return wantDocTypes(t).length > 0;
 }
 
 
@@ -1692,6 +1912,228 @@ function resolveQQTarget(name) {
   return findContact(name);
 }
 
+function splitRelayClauses(text) {
+  return String(text || '')
+    .split(/\r?\n|[；;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * 最小 relay_batch：一条消息拆成多条文本任务。
+ * 支持多个好友 + 共享定时 + 统一回执；群目标和附件绑定暂不放进这一版。
+ */
+const pendingRelayBatches = new Map();
+
+function parseQQGroupClause(clause) {
+  const m = /(?:给|发到|发到群里|在)?\s*([^\s，,。；;：:]{1,20}(?:组|群))\s*(?:只发|发一句|发个|发消息|通知|转告|说|发)\s*[：:]?\s*([\s\S]+)$/.exec(clause);
+  if (!m) return null;
+  let content = m[2].trim();
+  content = content.replace(/[，,；;]\s*(?:不要发附件|不带附件|只发文字|别发附件).*$/, '').trim();
+  content = content.replace(/^[“"']|[”"']$/g, '').trim();
+  return content ? { name: m[1].trim(), content } : null;
+}
+
+async function resolveQQGroupTarget(name) {
+  try {
+    const res = await onebot.call('get_group_list', {}, 10000);
+    const list = res?.data ?? res ?? [];
+    if (!Array.isArray(list)) return null;
+    const clean = String(name || '').replace(/[“”"'，,。；;：:\s]/g, '');
+    const hit = list.find((g) => {
+      const n = String(g.group_name || g.name || g.groupName || '').replace(/\s/g, '');
+      return n && (n === clean || n.includes(clean) || clean.includes(n));
+    });
+    if (!hit) return null;
+    return { group: true, groupId: String(hit.group_id || hit.groupId), name: hit.group_name || clean };
+  } catch (err) {
+    logger.warn(`解析 QQ 群失败：${err.message}`);
+    return null;
+  }
+}
+
+function clauseWantsMedia(clause) {
+  return /(文件|附件|excel|xlsx|图片|报价明细|表格|这份|这个)/i.test(clause) &&
+    !/(不要发附件|不带附件|只发文字|别发附件)/.test(clause);
+}
+
+async function executeRelayBatch({ chat, event, jobs }) {
+  const scheduled = jobs.filter((j) => j.when);
+  const immediate = jobs.filter((j) => !j.when);
+  const lines = [];
+  for (const job of scheduled) {
+    addJob({
+      channel: 'qq',
+      from: String(event.user_id),
+      targets: job.targets,
+      text: job.text,
+      media: job.media || null,
+      dueAt: job.when.at,
+      label: job.text,
+    });
+    lines.push(`${fmtWhen(job.when.at)} → ${job.targets.map((t) => t.name).join('、')}：${job.text}`);
+  }
+
+  let ok = 0;
+  let failed = 0;
+  const immediateLines = [];
+  for (const job of immediate) {
+    for (const target of job.targets) {
+      try {
+        if (target.group) {
+          if (job.media?.type === 'image') await sendQQGroupImage(target.groupId, job.media.path, job.media.name);
+          else if (job.media?.type === 'file') await sendQQGroupFile(target.groupId, job.media.path, job.media.name);
+          if (job.text) await sendQQGroupText(target.groupId, job.text);
+        } else {
+          if (job.media?.type === 'image') await sendQQImage(target.uin, job.media.path, job.media.name);
+          else if (job.media?.type === 'file') await sendQQFile(target.uin, job.media.path, job.media.name);
+          if (job.text) await notifyFriend(target.uin, job.text);
+        }
+        ok++;
+        immediateLines.push(`${target.name}：成功`);
+      } catch (err) {
+        failed++;
+        immediateLines.push(`${target.name}：失败（${err.message}）`);
+      }
+    }
+  }
+
+  const head = scheduled.length
+    ? `已排 ${scheduled.length} 条定时：`
+    : failed
+      ? `发出去了，但有失败：`
+      : `已发 ${ok} 条：`;
+  const body = [...lines, ...immediateLines].join('\n');
+  await sender.send(chat, { bubbles: [head + '\n' + body] });
+  logger.info(`复合传话：${scheduled.length} 条定时 / ${ok} 条即时 / ${failed} 条失败`);
+}
+
+/**
+ * relay_batch：多个好友/群 + 共享定时 + 文本/附件 + 统一回执。
+ * 文件晚到时先挂起，收到文件后再执行。
+ */
+async function handleCompoundRelay({ chat, event, text, isOwner }) {
+  const clauses = splitRelayClauses(text);
+  if (clauses.length < 2) return false;
+
+  const parsed = [];
+  const groupParsed = [];
+  const unsupported = [];
+  for (const clause of clauses) {
+    const cmd =
+      parseRelayCommand(clause, { isBoss: isOwner, known: qqKnownNames(), now: new Date() }) ||
+      parseRelayToCommand(clause, { now: new Date() });
+    if (cmd?.action === 'send' && cmd.names?.length && cmd.content) {
+      parsed.push({ clause, cmd });
+      continue;
+    }
+    const gp = parseQQGroupClause(clause);
+    if (gp) groupParsed.push({ clause, gp });
+    else if (/(?:发|转|传).{0,8}(?:组|群)/.test(clause)) unsupported.push('群聊目标');
+  }
+  if (!parsed.length && !groupParsed.length) return false;
+  if (parsed.length + groupParsed.length < 2) return false;
+
+  const timeNow = new Date();
+  const leadingTime = clauses
+    .map((clause) => {
+      const when = parseWhen(clause, timeNow);
+      if (!when) return null;
+      const phrase = when.matched || when.timeText || when.dateText || '';
+      const at = phrase ? clause.indexOf(phrase) : -1;
+      const verbAt = clause.search(/(?:给|发给|转给|传给|发消息|发一句|发个|说一声)/);
+      return at >= 0 && (verbAt < 0 || at <= verbAt) ? when : null;
+    })
+    .find(Boolean);
+  const shared =
+    parsed.find((x) => x.cmd.isSchedule && x.cmd.when)?.cmd.when || leadingTime || null;
+  const jobs = [];
+  const missing = [];
+
+  for (const { clause, cmd } of parsed) {
+    const targets = [];
+    for (const name of cmd.names) {
+      const t = resolveQQTarget(name);
+      if (!t) missing.push(name);
+      else if (!isOwner && t.uin !== String(cfg.access?.ownerQQ || '')) missing.push(name);
+      else targets.push(t);
+    }
+    if (!targets.length) continue;
+    const explicitNow = /(现在|立刻|马上)/.test(clause);
+    const when = explicitNow ? null : (cmd.isSchedule && cmd.when ? cmd.when : shared);
+    jobs.push({
+      targets,
+      text: cmd.content,
+      when: when && when.at > Date.now() + 20000 ? when : null,
+      wantsFile: clauseWantsMedia(clause),
+    });
+  }
+
+  for (const { clause, gp } of groupParsed) {
+    if (!isOwner) {
+      missing.push(`${gp.name}（员工不能发群）`);
+      continue;
+    }
+    const target = await resolveQQGroupTarget(gp.name);
+    if (!target) {
+      missing.push(gp.name);
+      continue;
+    }
+    const explicitNow = /(现在|立刻|马上)/.test(clause);
+    const when = explicitNow ? null : shared;
+    jobs.push({
+      targets: [target],
+      text: gp.content,
+      when: when && when.at > Date.now() + 20000 ? when : null,
+      wantsFile: clauseWantsMedia(clause),
+    });
+  }
+
+  if (!jobs.length) return false;
+
+  const media = lastQQMedia.get(chat.key);
+  const needsMedia = jobs.some((j) => j.wantsFile);
+  if (needsMedia && media?.type !== 'file' && media?.type !== 'image') {
+    pendingRelayBatches.set(chat.key, { chat, event, jobs, createdAt: Date.now() });
+    await sender.send(chat, {
+      bubbles: ['收到。文件还没到，把要发的文件发我，我再按上面的安排发。'],
+    });
+    logger.info('复合传话等待附件');
+    return true;
+  }
+  if (media && (media.type === 'file' || media.type === 'image')) {
+    for (const job of jobs) {
+      if (job.wantsFile) job.media = { type: media.type, path: media.path, name: media.name };
+    }
+  }
+
+  await executeRelayBatch({ chat, event, jobs });
+  return true;
+}
+
+async function handlePendingRelayFile({ chat, event, files }) {
+  const pending = pendingRelayBatches.get(chat.key);
+  if (!pending) return false;
+  if (Date.now() - pending.createdAt > 10 * 60 * 1000) {
+    pendingRelayBatches.delete(chat.key);
+    return false;
+  }
+  const f = files.find(Boolean);
+  if (!f) return false;
+  try {
+    const d = await fileReader.download(onebot, f);
+    if (!d?.path) return false;
+    pendingRelayBatches.delete(chat.key);
+    const media = { type: 'file', path: d.path, name: f.name || '文件' };
+    const jobs = pending.jobs.map((job) => (job.wantsFile ? { ...job, media } : job));
+    await executeRelayBatch({ chat, event, jobs });
+    return true;
+  } catch (err) {
+    logger.warn(`复合传话附件下载失败：${err.message}`);
+    return false;
+  }
+}
+
 function fmtWhen(at) {
   const d = new Date(at);
   const now = new Date();
@@ -1725,6 +2167,34 @@ async function sendQQImage(uin, source, name) {
   await onebot.sendPrivate(Number(uin), [{ type: 'image', data: { file } }]);
 }
 
+async function sendQQGroupText(groupId, text) {
+  await onebot.sendGroup(Number(groupId), [{ type: 'text', data: { text } }]);
+}
+
+async function sendQQGroupFile(groupId, file, name) {
+  if (!fs.existsSync(file)) throw new Error('文件不存在');
+  const size = fs.statSync(file).size;
+  if (size > 50 * 1024 * 1024) throw new Error(`文件超过 50MB（${Math.round(size / 1024 / 1024)}MB）`);
+  const buffer = fs.readFileSync(file);
+  await onebot.call(
+    'upload_group_file',
+    { group_id: Number(groupId), file: `base64://${buffer.toString('base64')}`, name },
+    180000,
+  );
+}
+
+async function sendQQGroupImage(groupId, source, name) {
+  let file = String(source || '');
+  if (!file) throw new Error('图片不存在');
+  if (!/^https?:/i.test(file)) {
+    if (!fs.existsSync(file)) throw new Error('图片不存在');
+    const size = fs.statSync(file).size;
+    if (size > 10 * 1024 * 1024) throw new Error(`图片超过 10MB（${Math.round(size / 1024 / 1024)}MB）`);
+    file = `base64://${fs.readFileSync(file).toString('base64')}`;
+  }
+  await onebot.sendGroup(Number(groupId), [{ type: 'image', data: { file } }]);
+}
+
 /** 执行一条定时/群发传话任务。 */
 async function sendRelayJob(job) {
   const results = [];
@@ -1740,6 +2210,12 @@ async function sendRelayJob(job) {
           else if (job.media?.type === 'file') await wecom.sendFileTo(target.userid, job.media.path, job.media.name);
           if (job.text) await wecom.sendTo(target.userid, job.text);
         }
+      } else if (target.group) {
+        if (job.media) {
+          if (job.media.type === 'image') await sendQQGroupImage(target.groupId, job.media.path, job.media.name);
+          else await sendQQGroupFile(target.groupId, job.media.path, job.media.name);
+        }
+        if (job.text) await sendQQGroupText(target.groupId, job.text);
       } else {
         if (job.media) {
           if (job.media.type === 'image') await sendQQImage(target.uin, job.media.path, job.media.name);
@@ -1826,6 +2302,7 @@ async function onMessage(event) {
   const chat = chatOf(event);
   const isPrivate = event.message_type === 'private';
   const senderName = event.sender?.card || event.sender?.nickname || '';
+  const knownContact = isPrivate ? findContact(event.user_id) : null;
   if (senderName) upsertContact(event.user_id, senderName);
 
   if (isPrivate && !allowedPrivate(event.user_id)) {
@@ -1837,6 +2314,14 @@ async function onMessage(event) {
     stats.ignored++;
     logger.debug(`忽略未授权群 ${event.group_id}`);
     return;
+  }
+
+  if (isPrivate && cfg.access.autoAcceptFriend && !knownContact && cfg.access.greeting) {
+    try {
+      await sender.send(chat, { bubbles: [String(cfg.access.greeting)] });
+    } catch (err) {
+      logger.warn(`新好友欢迎语发送失败：${err.message}`);
+    }
   }
 
   // 文档改需求：先停掉正在做的，再按新格式来
@@ -1939,6 +2424,7 @@ async function onMessage(event) {
     const ownerQQ = String(cfg.access?.ownerQQ || '');
     const isOwner = String(event.user_id) === ownerQQ;
     if (isOwner || canRelay(String(event.user_id), cfg)) {
+      if (await handleCompoundRelay({ chat, event, text, isOwner })) return;
       const cmd =
         parseRelayCommand(text, { isBoss: isOwner, known: qqKnownNames(), now: new Date() }) ||
         parseRelayToCommand(text, { now: new Date() });
@@ -2147,6 +2633,7 @@ async function onMessage(event) {
     }
   }
   if (!isPrivate) {
+    ensureQQGroupSeen(event.group_id);
     const hasWake = (cfg.chat.group.wakeWords ?? []).some((w) => w && text.includes(w));
     const addressed = (cfg.chat.group.replyOnAt && mentioned) || hasWake ||
       brain.hasPendingPart(chat.key, event.user_id);
@@ -2163,22 +2650,41 @@ async function onMessage(event) {
   // 用户自己说的话：只用来判断意图（点歌/画图/文档…），
   // 后面会把文件正文、图片说明等拼进 body，那些内容不能触发点歌。
   const userSay = String(body || '');
+  // 意图判断只看用户这次真正打的字，不要把文件正文/图片说明混进来。
+  const intentSay = String(text || '').trim() || userSay;
+
+  // 刚回过一句，紧接着又发一条纯语气/接话式的短句：不单独再回一次。
+  {
+    const last = sender.lastSent?.get(chat.key);
+    if (last && Date.now() - last.at < 15000 && isShortFollowup(intentSay) && !containsQuestion(last.text)) {
+      logger.info(`短接话，不单独回：${intentSay.slice(0, 30)}`);
+      return;
+    }
+  }
 
   // 提醒：确定性解析，避免模型嘴上答应却不登记
   {
-    const rem = tryReminder(userSay, chat.key);
+    const rem = tryReminder(intentSay, chat.key);
     if (rem) {
       await sender.send(chat, { bubbles: [rem] });
       return;
     }
   }
 
+  // 意图明显不明：只发一个短问，不分析、不猜梗、不谄媚
+  if (!images.length && !files.length && !audios.length && !videos.length && isUnintelligible(intentSay)) {
+    const reply = pick(['？', '啥意思']);
+    logger.info(`意图不明，短问：${intentSay.slice(0, 30)}`);
+    await sender.send(chat, { bubbles: [reply] });
+    return;
+  }
+
   // 自动记笔记：行程、考试、承诺、偏好这类信息，直接写进长期记忆
   const noteHints = /(下周|这周|本周|明天|后天|周[一二三四五六日天]|考试|截止|ddl|deadline|proposal|presentation|\bpre\b|作业|论文|报告|会议|面试|约好|答应|提醒我|我喜欢|我讨厌|我住|我在准备|养了|生日)/i;
   if (
-    noteHints.test(userSay) &&
-    userSay.length >= 6 &&
-    userSay.length <= 140 &&
+    noteHints.test(intentSay) &&
+    intentSay.length >= 6 &&
+    intentSay.length <= 140 &&
     !/^https?:/i.test(userSay) &&
     !/^\/[a-z]/i.test(userSay)
   ) {
@@ -2236,8 +2742,11 @@ async function onMessage(event) {
     }
   }
 
+  if (files.length && await handlePendingRelayFile({ chat, event, files })) return;
+
   // 文件默认只落盘/转发；明确要“总结/看看/解析”才读正文
-  const wantsParseFile = asksAboutFile(text);
+  // 收到文件就自动读正文；只有“转给某人”才走转发分支，不再先发收件提示。
+  const wantsParseFile = files.length > 0 && !forwardMatch;
   if (files.length && !wantsParseFile) {
     const forwardOnly = Boolean(forwardMatch);
     const downloaded = [];
@@ -2287,9 +2796,6 @@ async function onMessage(event) {
       return;
     }
 
-    await sender.send(chat, {
-      bubbles: ['文件收到。要转发就说“发给谁”；要看内容就说“总结这份文件”。'],
-    });
     return;
   }
 
@@ -2947,7 +3453,9 @@ async function onMessage(event) {
         });
       }
 
-      await sender.send(chat, result, { quoteId: isPrivate ? event.message_id : undefined });
+      await sender.send(chat, result, {
+        quoteId: isPrivate && cfg.chat?.quoteReply ? event.message_id : undefined,
+      });
       if (relayIds.length) markDelivered(relayIds);
       for (const v of result.videos ?? []) {
         sender
@@ -2958,44 +3466,17 @@ async function onMessage(event) {
       for (const job of result.songs ?? []) {
         trackJob(`写歌：${job.title || '新歌'}`, runSongJob(chat, job)).catch((err) => logger.warn(`歌曲任务异常：${err.message}`));
       }
-      // 兜底：老板要“汇总”，模型没调工具，就直接汇总收件箱
-      const ownerKey = `private:${cfg.access?.ownerQQ || ''}`;
-      if (
-        chat.key === ownerKey &&
-        !(result.files ?? []).length &&
-        /(汇总|整理|总结).{0,10}(文档|文件|材料|word|ppt|excel|东西)/i.test(userSay)
-      ) {
-        try {
-          const sctx = { chatKey: chat.key, files: [], images: [], voices: [], memory };
-          const msg = await tools.run('summarize_inbox', { hours: 72 }, sctx);
-          if (sctx.files.length) {
-            result = {
-              ...result,
-              files: sctx.files,
-              bubbles: ['汇总好了，发你了。', ...(result.bubbles ?? [])].slice(0, 3),
-            };
-            logger.info(`兜底汇总：${msg.slice(0, 60)}`);
-          } else {
-            logger.info(`兜底汇总未命中：${msg.slice(0, 60)}`);
-          }
-        } catch (err) {
-          logger.warn(`兜底汇总失败：${err.message}`);
-        }
-      }
-
       // 兜底：对方明确要 PPT/Word/Excel，模型却没调工具，就替它排队生成
       // 只是“提到/回忆某个文档”不算，别自作主张做文件
-      const docKind = wantsDocCreation(userSay) ? wantDocType(userSay) : '';
-      if (docKind && !(result.documents ?? []).length) {
-        const topic = docKind === 'docx' ? userSay.trim() : extractDocTopic(body, docKind) || body.replace(/\[[^\]]*\]/g, '').trim().slice(0, 60);
-        if (topic) {
-          result = {
-            ...result,
-            documents: [
-              { kind: docKind, topic, pages: 12, theme: cfg.office?.theme || 'history', sections: 5, rows: 10, columns: 5 },
-            ],
-          };
-          logger.info(`模型没调文档工具，兜底生成 ${docKind}：${topic}`);
+      const docKinds = wantsDocCreation(intentSay) ? wantDocTypes(intentSay) : [];
+      if (docKinds.length && !(result.documents ?? []).length) {
+        const jobs = docKinds.map((kind) => {
+          const topic = kind === 'docx' ? intentSay.trim() : extractDocTopic(intentSay, kind) || intentSay.replace(/\[[^\]]*\]/g, '').trim().slice(0, 60);
+          return { kind, topic, pages: 12, theme: cfg.office?.theme || 'history', sections: 5, rows: 10, columns: 5 };
+        }).filter((j) => j.topic);
+        if (jobs.length) {
+          result = { ...result, documents: jobs };
+          logger.info(`模型没调文档工具，兜底生成 ${jobs.map((j) => j.kind).join('+')}：${jobs.map((j) => j.topic).join(' / ')}`);
         }
       }
 
@@ -3058,9 +3539,11 @@ async function onRequest(event) {
       }
       await onebot.call('set_friend_add_request', { flag: event.flag, approve: true }, 10000);
       logger.info(`已自动通过好友申请：${uid}${event.comment ? `（附言：${event.comment}）` : ''}`);
-      if (cfg.access.greeting) {
+      if (cfg.access.greeting && Number(uid) > 0) {
         await sleep(800);
         await onebot.sendPrivate(uid, [{ type: 'text', data: { text: cfg.access.greeting } }]);
+      } else if (cfg.access.greeting) {
+        logger.warn('好友申请事件没有可用 user_id，欢迎语改到对方第一条消息时发送');
       }
       return;
     }
@@ -3081,6 +3564,10 @@ async function onRequest(event) {
   }
 }
 
+onebot.on('notice', (event) => {
+  onNotice(event).catch((err) => logger.warn(`群通知处理异常：${err.message}`));
+});
+
 onebot.on('request', (event) => {
   onRequest(event).catch((err) => logger.warn(`好友申请处理异常：${err.message}`));
 });
@@ -3091,6 +3578,7 @@ onebot.on('message', (event) => {
 
 onebot.on('ready', ({ selfId, nickname }) => {
   logger.info(`机器人就绪：${nickname}（${selfId}）`);
+  startQQDirectorySync();
   ensureLocalAsr().catch(() => {});
   if (cfg.qzone?.enabled) {
     if (!qzone) {

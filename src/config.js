@@ -63,10 +63,11 @@ export const DEFAULTS = {
   },
   chat: {
     privateAlwaysReply: true,
-    maxBubbles: 3,
+    maxBubbles: 999,
     splitDelayMs: [500, 1600],
     firstDelayMs: [400, 1200],
     historyTurns: 60,
+    quoteReply: false,
     storeAllTurns: true,
     retrieval: true,
     recallLimit: 10,
@@ -85,6 +86,7 @@ export const DEFAULTS = {
     ownerQQ: '',
     forwardToOwner: true,
     privateAllow: [],
+    openPrivate: false,
     groupAllow: [],
     allowAllWhenEmpty: false,
     autoAcceptFriend: true,
@@ -228,7 +230,7 @@ export function loadConfig() {
   if (!cfg.llm?.helperModel) cfg.llm.helperModel = 'deepseek-flash';
   if (!(cfg.llm?.temperature > 0)) cfg.llm.temperature = 1.15;
   if (!(cfg.llm?.maxTokens > 0)) cfg.llm.maxTokens = 900;
-  if (!(cfg.chat?.maxBubbles > 0)) cfg.chat.maxBubbles = 3;
+  if (!(cfg.chat?.maxBubbles > 0)) cfg.chat.maxBubbles = 999;
   if (!cfg.chat?.group?.wakeWords?.length) cfg.chat.group.wakeWords = ['小安', '安安', '鲸鱼', '小鱼'];
   if (!cfg.tts?.voice) cfg.tts.voice = 'zh-CN-XiaoyiNeural';
   if (!cfg.image?.provider) cfg.image.provider = 'replicate';

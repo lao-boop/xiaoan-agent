@@ -1,6 +1,6 @@
 const partLabels = 'ACCESSORY BELT|AIR COMPRESSOR|AIR FILTER|ALTERNATOR|BATTERY|BRAKE CALIPER|BRAKE PAD|BRAKE ROTOR|CABIN FILTER|CAMSHAFT|CARBERATOR|CLUTCH PLATE|COIL SPRING|CRANKSHAFT|CYLINDER HEAD|DISTRIBUTOR|ENGINE BLOCK|ENGINE VALVE|FUEL INJECTOR|FUSE BOX|GAS CAP|GLOW PLUG|HEADLIGHTS|HIGH MOUNT STOP LAMP|IDLER ARM|IGNITION COIL|INSTRUMENT CLUSTER|LEAF SPRING|LOWER CONTROL ARM|MUFFLER|OIL FILTER|OIL PAN|OIL PRESSURE SENSOR|OVERFLOW TANK|OXYGEN SENSOR|PISTON|PRESSURE PLATE|RADIATOR|RADIATOR FAN|RADIATOR HOSE|RADIO|REVERSE LIGHT SWITCH|RIM|SHIFT KNOB|SIDE MIRROR|SPARK PLUG|SPOILER|STARTER|TAILLIGHTS|THERMOSTAT|TORQUE CONVERTER|TRANSMISSION|VACUUM BRAKE BOOSTER|VALVE LIFTER|WATER PUMP|WINDOW REGULATOR|WIPER BLADE';
 
-export const identificationFormat = '只返回 JSON 对象，包含 kind、label、caption。先根据原图判断。kind 为 part（已认出具体汽配总成）、unclear（主体或总成归属无法确定）或 other（明确是其他日常画面）。caption 用日常中文说出具体配件和依据，英文分类代码仅写入 label。后窗台中央、驾驶室顶后缘中央的独立刹车灯是 HIGH MOUNT STOP LAMP；车尾两侧的组合尾灯是 TAILLIGHTS。两者要分别判断。part 的 label 使用下列对应英文类别，其他已明确的汽配用自己的英文名。类别：' + partLabels;
+export const identificationFormat = '只返回 JSON 对象，包含 kind、label、caption。先根据原图判断。kind 为 part（已认出具体汽配总成）、unclear（主体或总成归属无法确定）或 other（明确是其他日常画面：整车、车尾、车身、道路、人物、U 盘等非汽配零件都算 other；直接描述画面，不要硬猜零件）。画面是整车、车尾、维修场景全景时，先用 other 描述车型/部位/可见损伤，不要强行给零件名，也不要问是哪一组灯。caption 用日常中文说出具体配件或画面和依据，英文分类代码仅写入 label。后窗台中央、驾驶室顶后缘中央的独立刹车灯是 HIGH MOUNT STOP LAMP；车尾两侧的组合尾灯是 TAILLIGHTS。两者要分别判断。part 的 label 使用下列对应英文类别，其他已明确的汽配用自己的英文名。类别：' + partLabels;
 
 export function readDecision(text) {
   try {

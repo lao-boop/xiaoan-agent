@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import AiBot, { generateReqId } from '@wecom/aibot-node-sdk';
 import { DATA_DIR } from './config.js';
 import { ffmpegBin } from './media.js';
+import { stripChatPeriods, isShortFollowup, containsQuestion } from './chat-style.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -34,6 +35,8 @@ export class WeComBot {
     this.fileReader = fileReader || null;
     this.buildDocument = buildDocument || null;
     this.chatIds = new Map();
+    this.lastReplyAt = 0;
+    this.lastReplyText = '';
     this.client = null;
     this.seen = new Set();
     this.started = false;
@@ -181,6 +184,11 @@ export class WeComBot {
       return;
     }
 
+    if (body.msgtype === 'text' && text && this.lastReplyAt && Date.now() - this.lastReplyAt < 15000 && isShortFollowup(text) && !containsQuestion(this.lastReplyText)) {
+      this.logger?.info?.(`企微短接话，不单独回：${text.slice(0, 30)}`);
+      return;
+    }
+
     this.logger?.info?.(`企微消息 ${chattype} ${from} chatid=${chatid || '-'}：${text.slice(0, 60)}`);
 
     try {
@@ -195,8 +203,10 @@ export class WeComBot {
         frame,
       });
       const bubbles = Array.isArray(result) ? result : result?.bubbles || [];
-      const reply = bubbles.join('\n\n');
-      if (reply.trim()) await this.#reply(frame, reply);
+      if (bubbles.length) {
+        const target = chattype === 'group' && chatid ? chatid : from;
+        await this.#sendBubbles(frame, bubbles, target);
+      }
 
       if (result && !Array.isArray(result)) {
         await this.#sendMedia(frame, result);
@@ -277,7 +287,7 @@ export class WeComBot {
     const target = this.chatIds.get(raw) || raw;
     if (!target) throw new Error('缺少接收人 userid');
     if (!this.client?.isConnected) throw new Error('企微长连接未连接');
-    const content = String(text || '').slice(0, 2000);
+    const content = stripChatPeriods(String(text || '')).slice(0, 2000);
     if (!content) throw new Error('内容为空');
     await this.client.sendMessage(target, { msgtype: 'markdown', markdown: { content } });
     this.logger?.info?.(`企微已发送文本给 ${target}`);
@@ -363,6 +373,18 @@ export class WeComBot {
     return out;
   }
 
+  async #sendBubbles(frame, bubbles, target) {
+    const list = bubbles.map((b) => stripChatPeriods(b)).filter(Boolean);
+    if (!list.length) return;
+    await this.#reply(frame, list[0]);
+    for (const text of list.slice(1)) {
+      await this.client.sendMessage(target, { msgtype: 'markdown', markdown: { content: text } });
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    this.lastReplyAt = Date.now();
+    this.lastReplyText = list.join('\n');
+  }
+
   async #reply(frame, text) {
     let content = String(text);
     if (Buffer.byteLength(content, 'utf8') > MAX_REPLY_BYTES) {
@@ -370,5 +392,7 @@ export class WeComBot {
     }
     const streamId = generateReqId('stream');
     await this.client.replyStream(frame, streamId, content, true);
+    this.lastReplyAt = Date.now();
+    this.lastReplyText = content;
   }
 }

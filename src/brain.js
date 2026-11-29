@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+
 import { fileURLToPath } from 'node:url';
 import { PERSONA_PATH, readPersona } from './config.js';
 import { formatGlobal } from './global.js';
@@ -6,7 +7,7 @@ import { findPartReferences } from './parts-gallery.js';
 import { choosePartQuestion, clarificationFormat, evidencePrompt, explainedRearLamp, expertPrompt, galleryChoice, identificationFormat, insufficient, isAirFilterHint, linkedToOriginal, namingOnly, partCaption, PendingParts, readDecision, rearCenter, repairTargetFormat, requestDetail, reviewFamily, specificQuestion, supplementFormat, supportedExpert, supportedReview, uncertainDecision } from './part-clarification.js';
 
 const MAX_TOOL_ROUNDS = 4;
-const MAX_BUBBLE_CHARS = 150;
+const MAX_BUBBLE_CHARS = Infinity;
 const CJK = /[\u4e00-\u9fff]/;
 
 export class Brain {
@@ -67,10 +68,29 @@ export class Brain {
       meta.wecomRoster ? `- ${meta.wecomRoster}` : '',
       '',
       '【回复要求】',
+      '- 对方连续发几条时，先合起来看成一个整体，不逐条回复；只回整体意思，不一条对一条答。',
+      '- 图片里能看出一个候选零件时，先给候选名称和依据，再补一句还缺哪个角度；不要只丢一个问题。',
+      '- 一次发多张照片时，先等对方发完并给指示，再一起处理；20 秒没有文字再主动问。',
+      '- 多张照片先逐图分清各是什么、是否同一台车同一工序；不要把一张图的结论套到另一张。用户问“拆到哪一步/还缺什么”时，必须答：当前进度、下一步通用拆装顺序、还缺的信息或工具；图片不是同一工序时直接说明，不能编造拆装进度。',
+      '- 用户明确说“先别认图/按我给的数据出文档/不用识别”时，不要因为图片认不出而追问零件；直接按文字数据生成文档，图片只作业务背景。',
+      '- 照片是整车、车尾、道路、人物或维修场景全景时，先描述画面和可见损伤，不要硬认零件，也不要追着问是哪一组灯。',
+      '- 已经说过“有正事再喊我/听不懂你在说什么”就停，不再补“懂啥/你说清楚/别让我猜”；边界不是追问。',
+      '- 最高优先级：字数、条数由内容决定。自我介绍、业务解释可以长文；平时闲聊尽可能短。不要按固定字数截断，也不为了短砍信息。',
       '- 先说对方最关心的结论或状态，再补必要信息；简单问题一两句，多事项再分条。',
+      '- 话量看关系：默认话少；陌生人、第一次咨询、对方忙/急时 1~2 句答完，不主动展开、不查户口；熟人/老板/聊过几轮才可以多接一句。不确定就按刚认识处理。',
+      '- 自我介绍、开启合作、办完一件事后，可以主动问一个具体问题推进；一次只问一个，不查户口。',
+      '- 长短由内容决定，不按固定字数；闲聊可以短，自我介绍/解释/客户要详细时可以展开；不要回顾前文、不要复述对方刚说过的话。',
+      '- 字数不设上限，不按固定字数切；平时聊天尽可能短，自我介绍/业务解释可以长文；条数不限，由内容决定。',
+      '- 看不懂缩写、梗，或句子读不通/表达不清，直接发“？”或“啥意思”；不要复述对方关键词、不要追问细节、不要补第二句。',
+      '- 有情绪：没听懂就短问“？”“啥意思”，不要硬接；对方玩梗就顺着接；陌生人先短句确认身份；连续无意义/骚扰到约 10 条，就短句拒绝或不再展开，不逐条解释。',
+      '- 玩梗分两种：简单改名/身份梗接一句就停；对方造了新词或明显想聊（比如“胆子肥嘟嘟”），可以接住并问 1~2 个具体问题，真有意思就聊两句，但不要自夸、不要补自我介绍、不要硬解释。',
+      '- 聊天回复的句末不要加句号；用换行或分条断开，问号和感叹号可以保留；正式文档/引用原文不受限。',
+      '- 不要用“首先、其次、总之、综上、希望对您有帮助、收到您的反馈”这类套话；不要复述对方问题，不要每段都总结。',
+      '- 多用具体时间、数字、动作；能一句说清就一句，别为了完整补废话。',
       '- 带一点海边长大的活泼和笑意：可以先“诶/好家伙/行啊”接一句，再给结论；可以关心一句、轻轻吐槽或自嘲，但不油、不阴阳怪气、不卖萌，也别每句都挂语气词。',
       '- 不要写「小安：」前缀；不要写任何括号动作、表情、心理或环境描写；只输出要说的话。可以用短横线或 1. 2. 3. 分条，但不写 Markdown 标题和代码块。',
       '- 不要复述工具调用过程；可以提文件名，但不要报本地路径和链接。',
+      '- 称呼跟对方习惯走，不默认叫“宝/亲亲/主人”；表情偶尔一个就够。',
       '- 对方问“X 是谁 / 你认识 X 吗”时，先看上面的联系人；名单里有就直接说认识，不要说自己看不到列表。',
       '- 说到做到：对方要图/语音/文件/材料时，必须先调用对应工具，再回一句；没调工具就不要说“好/马上/在做”。',
       '- 工具返回成功才说完成；失败或超时就直说没完成、卡在哪、下一步怎么办，不猜、不擅自重发。',
@@ -138,7 +158,7 @@ export class Brain {
     }
   }
 
-  async describeImages(images, { allowReasoningFallback = true, usePartsGallery = true, previousGallery = false, onPartsLookup, onUncertain, onIdentified, description = '' } = {}) {
+  async describeImages(images, { allowReasoningFallback = true, usePartsGallery = true, previousGallery = false, onPartsLookup, onUncertain, onIdentified, description = '', explicitPartAsk = false } = {}) {
     if (!images?.length) return '';
     const captions = [];
     const list = images.slice(0, 3);
@@ -150,13 +170,14 @@ export class Brain {
         onUncertain?.({ index:i, question, photo:dataUrl, evidence });
         return question;
       };
-      const resolveOrAsk = async (hint, evidence, missing) => {
+      const resolveOrAsk = async (hint, evidence, missing, prefix = '') => {
         const expert = dataUrl && await this.#expertReview([dataUrl],{userDescription:description.slice(0,1200),unverifiedDraft:hint});
         if (expert?.answer) {
           onIdentified?.(i);
           return expert.answer;
         }
-        return ask(hint,evidence,expert?.question || missing);
+        const question = ask(hint,evidence,expert?.question || missing);
+        return prefix ? `${prefix}\n${question}` : question;
       };
       try {
         const input = list[i];
@@ -313,8 +334,11 @@ export class Brain {
             /灯泡|灯座|灯壳|灯具|灯组/.test(decision?.caption || '');
           const visualHint = [firstLabel, text.slice(0,160)].join(' ');
           const filterSeen = isAirFilterHint(visualHint);
+          const prefix = explicitPartAsk && decision?.kind === 'part' && finalLabel && !/^UNKNOWN$/i.test(finalLabel) && !conflict
+            ? partCaption(finalLabel, text)
+            : '';
           text = await resolveOrAsk(visualHint, filterSeen ? 'filter' : lampSeen ? 'lamp' : '',
-            missingTarget || decision?.question);
+            missingTarget || decision?.question, prefix);
         } else if (identifying && decision?.kind === 'part') {
           text = partCaption(finalLabel, text);
           onIdentified?.(i);
@@ -488,12 +512,17 @@ export class Brain {
 
     let userContent = userText?.trim() || '';
     let direct;
+    const asksSequence = images.length > 1 && /(拆|拆到|拆装|步骤|下一步|还缺|进度|怎么拆|同一台车|同一工序)/.test(String(userText || ''));
+    const dataDocTask = /(Word|Excel|PPT|文档|维修方案|报价明细|客户汇报)/i.test(String(userText || '')) &&
+      /(先别.*认图|不用.*识别|按我给的数据|按下面.*(出|做)|数据如下|报价[:：]|报价明细)/.test(String(userText || ''));
     const pending = this.pendingParts.get(key);
-    if (pending) direct = await this.#continuePart(key, pending, imageDescription || '', images);
+    if (pending && !asksSequence && !dataDocTask) direct = await this.#continuePart(key, pending, imageDescription || '', images);
     const unresolved = [], identified = [];
-    const caption = direct ? '' : await this.describeImages(images, { description:imageDescription,
+    const explicitPartAsk = /(这是什么零件|什么零件|什么配件|这是什么|这是啥|识别一下|看看这是什么|看一下这是什么)/.test(String(userText || ''));
+    const caption = direct || dataDocTask ? '' : await this.describeImages(images, { description:imageDescription,
+      explicitPartAsk,
       onUncertain:item=>unresolved.push(item), onIdentified:i=>identified.push(i) });
-    if (unresolved.length) {
+    if (unresolved.length && !asksSequence) {
       const item = unresolved[0];
       this.pendingParts.set(key, {photos:item.photo ? [item.photo] : [], notes:(imageDescription || '').slice(0,1200),
         evidence:item.evidence, question:item.question});
@@ -502,6 +531,12 @@ export class Brain {
       direct = caption.replace(/^\[对方发来的图片\]\s*/, '');
     }
     if (caption) userContent = userContent ? `${userContent}\n${caption}` : caption;
+    if (asksSequence) {
+      userContent += '\n[多图任务] 先逐图分清各是什么、是否同一台车/同一工序；再回答当前进度、下一步通用拆装顺序、还缺的信息或工具。不要把某张图的结论套到另一张；图片确实不是同一工序时直接说明，不要编造拆装进度。';
+    }
+    if (dataDocTask) {
+      userContent += '\n[文档任务] 用户已明确要求按文字数据出文档，图片只作业务背景；不要逐件识别图片，不要因为图片认不出而追问，直接生成用户要求的文档。';
+    }
     if (direct && !caption && images.length) userContent += '\n[用户补发了照片]';
     if (!userContent) userContent = '（对方只发了一个表情/图片，没有文字）';
 
@@ -559,6 +594,7 @@ export class Brain {
 
     const producedImages = toolCtx.images;
     reply = sanitizeReply(reply);
+    if (!replyOnly && toolCalls === 0 && /(没看懂|没接住|看不懂|没明白|不太明白|不明白|没懂)/.test(reply)) reply = '？';
     if (!reply && !toolSpecs.length && !toolCalls) {
       const retry = await this.llm.chat({ messages, directAnswer: true });
       reply = sanitizeReply(retry.content);
@@ -570,7 +606,7 @@ export class Brain {
     }
     if (!reply) reply = '我在，你说。';
 
-    const bubbles = toBubbles(reply, this.cfg.maxBubbles, MAX_BUBBLE_CHARS, CJK);
+    const bubbles = toBubbles(reply, Infinity, Infinity, CJK);
 
     this.memory.append(chatKey, 'user', userContent, title);
     this.memory.append(chatKey, 'assistant', bubbles.join('\n'), title);
@@ -621,7 +657,7 @@ function mimeOf(buf) {
 }
 
 /** 按换行/句读切成自然的多条消息。 */
-export function toBubbles(text, maxBubbles = 3, maxChars = 150, cjk = CJK) {
+export function toBubbles(text, maxBubbles = Infinity, maxChars = Infinity, cjk = CJK) {
   const cleaned = String(text || '')
     .replace(/\r/g, '')
     .trim();

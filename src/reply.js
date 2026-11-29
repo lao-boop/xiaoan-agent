@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { seg } from './onebot.js';
 import { sleep } from './llm.js';
+import { stripChatPeriods } from './chat-style.js';
 
 const rand = ([min, max]) => min + Math.random() * (max - min);
 
@@ -12,6 +13,7 @@ export class ReplySender {
     this.cfg = cfg;
     this.logger = logger;
     this.chains = new Map();
+    this.lastSent = new Map();
   }
 
   updateConfig(cfg) {
@@ -38,7 +40,7 @@ export class ReplySender {
     await sleep(rand(this.cfg.firstDelayMs));
 
     for (let i = 0; i < bubbles.length; i++) {
-      const text = bubbles[i];
+      const text = stripChatPeriods(bubbles[i]);
       const segments = [];
       if (i === 0 && quoteId) segments.push(seg.reply(quoteId));
       segments.push(seg.text(text));
@@ -90,7 +92,7 @@ export class ReplySender {
 
     if (wantVoice && canVoice) {
       const buffer = fs.readFileSync(filePath);
-      if (text) await this.#call(chat, [seg.text(text)]);
+      if (text) await this.#call(chat, [seg.text(stripChatPeriods(text))]);
       await this.#call(chat, [{ type: 'record', data: { file: `base64://${buffer.toString('base64')}` } }]);
       this.logger.info(`已用语音条发送（约 ${Math.round(seconds)} 秒）`);
       return;
@@ -104,7 +106,7 @@ export class ReplySender {
   /** 发视频消息（QQ 里能直接播放），失败退回文件。 */
   async sendVideo(chat, filePath, name, text) {
     const buffer = fs.readFileSync(filePath);
-    if (text) await this.#call(chat, [seg.text(text)]);
+    if (text) await this.#call(chat, [seg.text(stripChatPeriods(text))]);
     try {
       await this.#call(chat, [{ type: 'video', data: { file: `base64://${buffer.toString('base64')}` } }], 180000);
       return;
@@ -118,7 +120,7 @@ export class ReplySender {
   async sendFile(chat, filePath, name, text, { allowVoiceFallback = true } = {}) {
     const buffer = fs.readFileSync(filePath);
     const fileName = name || path.basename(filePath);
-    if (text) await this.#call(chat, [seg.text(text)]);
+    if (text) await this.#call(chat, [seg.text(stripChatPeriods(text))]);
     const payload = { file: `base64://${buffer.toString('base64')}`, name: fileName };
     const action = chat.type === 'group' ? 'upload_group_file' : 'upload_private_file';
     const params = chat.type === 'group' ? { group_id: chat.groupId, ...payload } : { user_id: chat.userId, ...payload };

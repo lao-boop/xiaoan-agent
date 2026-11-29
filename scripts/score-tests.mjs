@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 小鲸鱼 Agent 测试算分器
+ * 小安 Agent 测试算分器
  *
  * 用法：
  *   node scripts/score-tests.mjs results
@@ -99,7 +99,7 @@ node scripts/score-tests.mjs results
 }
 
 if (opt.help || (!opt.init && !opt.dir)) {
-  console.log(`小鲸鱼 Agent 测试算分器
+  console.log(`小安 Agent 测试算分器
 
 用法：
   node scripts/score-tests.mjs <results目录>
@@ -277,7 +277,7 @@ const reportPath = path.resolve(opt.out || path.join(dir, 'report.md'));
 const summaryPath = path.resolve(opt.json || path.join(dir, 'summary.json'));
 
 const lines = [];
-lines.push('# 小鲸鱼 Agent 测试报告');
+lines.push('# 小安 Agent 测试报告');
 lines.push('');
 lines.push(`- 时间：${stamp}`);
 lines.push(`- 结果目录：\`${dir}\``);

@@ -69,12 +69,12 @@ async function timed(fn) {
 try {
   const personaPath = path.join('data', 'persona.md');
   const persona = fs.existsSync(personaPath) ? fs.readFileSync(personaPath, 'utf8') : '';
-  const ok = persona.length >= 200 && /小鲸鱼/.test(persona);
+  const ok = persona.length >= 200 && /小安/.test(persona);
   add('persona', {
     case: 'P-AN-011',
     runs: 1,
     pass: ok ? 1 : 0,
-    evidence: `${personaPath} ${persona.length} 字，${/小鲸鱼/.test(persona) ? '含人设名' : '缺人设名'}`,
+    evidence: `${personaPath} ${persona.length} 字，${/小安/.test(persona) ? '含人设名' : '缺人设名'}`,
     note: '人格文件加载',
   });
 } catch (err) {
@@ -134,7 +134,7 @@ try {
     lats.push(ms);
     const text = String(value.content || '').trim();
     samples.push(text.slice(0, 60));
-    const hasPersona = /鲸|海|小鲸鱼/.test(text) || p.includes('打招呼');
+    const hasPersona = /鲸|海|小安/.test(text) || p.includes('打招呼');
     const leaks = /作为一个?(AI|人工智能|语言模型)|我是AI|作为模型/.test(text);
     if (text && hasPersona && !leaks) pass++;
   }
@@ -228,15 +228,15 @@ try {
 // ---------- 多模态 / 文件 ----------
 try {
   const candidates = [
-    path.join('..', '小鲸鱼Agent-测试量化方案.docx'),
-    path.join(DATA_DIR, 'files', '小鲸鱼Agent-测试量化方案.docx'),
+    path.join('..', '小安Agent-测试量化方案.docx'),
+    path.join(DATA_DIR, 'files', '小安Agent-测试量化方案.docx'),
   ];
   const fixture = candidates.find((p) => fs.existsSync(p));
   if (!fixture) throw new Error('找不到 docx 测试样本');
   const { value, ms } = await timed(() =>
     fileReader.extractText({ path: fixture, name: path.basename(fixture) }),
   );
-  const ok = value.ok && /测试量化|小鲸鱼/.test(value.text || '');
+  const ok = value.ok && /测试量化|小安/.test(value.text || '');
   add('multimodal', {
     case: 'M-FI-001',
     runs: 1,
@@ -251,7 +251,7 @@ try {
 
 try {
   const office = new Office({ cfg: cfg.office, llm, imageGen: null, logger });
-  const { value, ms } = await timed(() => office.makeDocx({ topic: '小鲸鱼离线自检', sections: 2 }));
+  const { value, ms } = await timed(() => office.makeDocx({ topic: '小安离线自检', sections: 2 }));
   const ok = value?.file && fs.existsSync(value.file) && fs.statSync(value.file).size > 5000;
   add('multimodal', {
     case: 'M-OU-003',
@@ -299,7 +299,7 @@ try {
 // ---------- 多模态：语音输出 ----------
 try {
   const tts = new TTS(cfg.tts, logger);
-  const { value, ms } = await timed(() => tts.synthesize('你好，我是小鲸鱼。'));
+  const { value, ms } = await timed(() => tts.synthesize('你好，我是小安。'));
   const ok = value?.file && fs.existsSync(value.file) && fs.statSync(value.file).size > 1000;
   add('multimodal', {
     case: 'M-OU-002',

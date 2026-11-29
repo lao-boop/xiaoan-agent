@@ -20,7 +20,7 @@
   },
   "chat": {
     "privateAlwaysReply": true,
-    "maxBubbles": 3,
+    "maxBubbles": 999,
     "splitDelayMs": [
       500,
       1600
@@ -30,6 +30,7 @@
       1200
     ],
     "historyTurns": 60,
+    "quoteReply": false,
     "storeAllTurns": true,
     "retrieval": true,
     "recallLimit": 10,

@@ -35,7 +35,7 @@ export function formatGlobal() {
   if (g.bot?.name) lines.push(`- 你叫${g.bot.name}。`);
   if (g.owner?.name) {
     const alias = (g.owner.aliases || []).filter(Boolean);
-    lines.push(`- 你的主人叫 ${g.owner.name}${alias.length ? `，也可以叫他 ${alias.join('、')}` : ''}。`);
+    lines.push(`- 你的老板叫 ${g.owner.name}${alias.length ? `，也可以叫他 ${alias.join('、')}` : ''}。`);
   }
   if (g.owner?.relation) {
     const rel = String(g.owner.relation);

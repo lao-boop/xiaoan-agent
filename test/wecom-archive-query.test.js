@@ -12,6 +12,7 @@ function tempDir() {
 
 test('最多返回 50 条，并排除老板自己的消息', () => {
   const dataDir = tempDir();
+  const start = Date.now() - 120_000;
   for (let i = 0; i < 60; i++) {
     archiveSource({
       botId: 'bot-a',
@@ -19,7 +20,7 @@ test('最多返回 50 条，并排除老板自己的消息', () => {
       name: '老',
       chattype: 'single',
       text: `员工消息 ${i}`,
-      at: 1795000000000 + i * 1000,
+      at: start + i * 1000,
       dataDir,
     });
   }
@@ -29,7 +30,7 @@ test('最多返回 50 条，并排除老板自己的消息', () => {
     name: '老板',
     chattype: 'single',
     text: '老板自己的消息',
-    at: 1795001000000,
+    at: start + 60_000,
     dataDir,
   });
   const r = queryArchive({
