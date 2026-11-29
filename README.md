@@ -45,6 +45,11 @@
 
 代码回归验证（`ab1f532`）：70 项 Node 测试、16 项 Python 测试和 4 个传话回归脚本全部通过。
 
+### 测试数据
+
+- [GitHub 测试数据索引](https://github.com/lao-boop/xiaoan-agent/tree/feature/tested-agent-20261124/test-data-digest)包含逐文件清单、各项测试的结果摘要，以及下载和校验脚本。
+- [Hugging Face 原始测试数据](https://huggingface.co/datasets/Lao0118/agent-test-data)用于下载原始文件。复现上述测试时，请使用索引中记录的数据集版本。
+
 ## 快速开始
 
 > 需要 Node.js 20+。首次运行请在项目根目录执行 `npm ci`。
