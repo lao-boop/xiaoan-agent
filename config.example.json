@@ -12,7 +12,6 @@
     "apiKey": "",
     "model": "deepseek-v4-pro",
     "visionModel": "deepseek-flash",
-    "visionFallbackModel": "deepseek-v4-pro",
     "helperModel": "deepseek-flash",
     "temperature": 1.15,
     "maxTokens": 900,
