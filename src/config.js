@@ -54,7 +54,6 @@ export const DEFAULTS = {
     apiKey: '',
     model: 'deepseek-v4-pro',
     visionModel: 'deepseek-flash',
-    visionFallbackModel: 'deepseek-v4-pro',
     intentReviewModel: 'deepseek-v4-pro',
     helperModel: 'deepseek-flash',
     temperature: 1.15,

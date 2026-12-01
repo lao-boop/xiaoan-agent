@@ -21,55 +21,26 @@ function fixture(responses, reference={labels:[]}) {
   return {brain,send,calls};
 }
 
-const expertResult = JSON.stringify({kind:'part',label:'BRAKE PAD WEAR SENSOR',caption:'刹车片磨损报警线。',
-  observation:'细线的卡头嵌在摩擦片边缘。',distinction:'末端是绝缘卡头，没有旋入排气管的金属螺纹。',
-  originalFeature:'细线与塑料卡头',targetLink:'same_target'});
-
-test('configured expert sees original pixels on conflict and can identify a small part outside the gallery',async()=>{
-  const {brain,send,calls}=fixture([decision('part','OXYGEN SENSOR','氧传感器。'),expertResult],{labels:['BRAKE PAD'],strong:true,sheet:'Yw=='});
+test('a gallery conflict asks the user even with a legacy Pro setting',async()=>{
+  const {brain,send,calls}=fixture([decision('part','OXYGEN SENSOR','氧传感器。'),
+    decision('part','BRAKE PAD WEAR SENSOR','刹车片磨损报警线。')],{labels:['BRAKE PAD'],strong:true,sheet:'Yw=='});
   brain.updateConfig({llm:{visionFallbackModel:'test-pro'}});
-  assert.match(await send('这是什么',[photo]),/磨损报警线/);
-  assert.equal(calls.length,2);
-  assert.equal(calls[1].model,'test-pro');
-  assert.deepEqual(calls[1].messages[1].content.filter(c=>c.type==='image_url').map(c=>c.image_url.url),[photo.base64]);
+  await send('这是什么',[photo]);
+  assert.equal(calls.length,1);
+  assert.ok(brain.hasPendingPart('group:test','1'));
+  assert.match(await send('卡在摩擦片边上，接细线'),/报警线/);
+  assert.deepEqual(calls.map(c=>c.model),[brain.visionModel,brain.visionModel]);
   assert.equal(brain.hasPendingPart('group:test','1'),false);
 });
 
-test('unsubstantiated expert and malformed follow-up preserve evidence; next expert sees both images and the question',async()=>{
-  const unsupported=JSON.stringify({kind:'part',label:'TAILLIGHTS',caption:'尾灯。',observation:'一个红色的小灯泡。',distinction:'壳体上确实能看到灯泡。'});
-  const {brain,send,calls}=fixture([decision('unclear','','有插头。'),unsupported,'invalid',expertResult]);
+test('two unanswered questions stop without escalating to another model',async()=>{
+  const {brain,send,calls}=fixture(Array(3).fill(decision('unclear','','灯座位置不清楚。')));
   brain.updateConfig({llm:{visionFallbackModel:'test-pro'}});
-  const question=await send('这是什么',[photo]);
-  assert.ok(brain.hasPendingPart('group:test','1'));
-  assert.match(await send('我指的是那根细线',[extra]),/磨损报警线/);
-  const content=calls.at(-1).messages[1].content;
-  assert.deepEqual(content.filter(c=>c.image_url).map(c=>c.image_url.url),[photo.base64,extra.base64]);
-  assert.ok(content.at(-1).text.includes(question));
-  assert.match(content.at(-1).text,/我指的是那根细线/);
-});
-
-test('an unavailable expert leaves clarification usable and stops after two unanswered questions',async()=>{
-  const {brain,send,calls}=fixture([]);
-  brain.updateConfig({llm:{visionFallbackModel:'test-pro'}});
-  brain.llm.chat=async req=>{
-    calls.push(req);
-    if(req.model==='test-pro')throw Error('timeout');
-    return {content:decision('unclear','','灯座位置不清楚。')};
-  };
   assert.match(await send('这是什么',[photo]),/车身位置/);
   assert.match(await send('不知道位置'),/亮/);
   assert.match(await send('也没试过'),/无法可靠确定/);
   assert.equal(brain.hasPendingPart('group:test','1'),false);
-  assert.equal(calls.filter(c=>c.model==='test-pro').length,3);
-});
-
-test('clear primary answers skip the expert and matching model IDs never repeat the same call',async()=>{
-  const {brain,send,calls}=fixture([decision('part','ALTERNATOR','发电机。'),decision('unclear','','只有插头。')]);
-  brain.updateConfig({llm:{visionFallbackModel:'test-pro'}});
-  assert.match(await send('这是什么',[photo]),/发电机/);
-  brain.updateConfig({llm:{visionFallbackModel:brain.visionModel}});
-  await send('这是什么',[extra]);
-  assert.equal(calls.length,2);
+  assert.deepEqual(calls.map(c=>c.model),Array(3).fill(brain.visionModel));
 });
 
 test('natural high-center descriptions resolve the lamp while low fog lamps and possible locations remain open',()=>{
@@ -81,16 +52,17 @@ test('natural high-center descriptions resolve the lamp while low fog lamps and 
   assert.match(question,/哪种操作/);
 });
 
-test('a wider photo of the mount cannot replace the first object even when both readers recognize the mount',async()=>{
+test('a wider photo of the mount cannot replace the first object when the follow-up shows only the mount',async()=>{
   const mount=JSON.stringify({kind:'part',label:'BRAKE CALIPER',caption:'制动卡钳。',observation:'补图里有制动钳体和油管。',
     distinction:'可见制动油管与钳体相连。',targetLink:'mount_only',originalFeature:'首图只握着一根细线。'});
-  const {brain,send}=fixture([decision('unclear','','有一根线。'),'invalid',mount,mount,
+  const {brain,send,calls}=fixture([decision('unclear','','有一根线。'),mount,
     decision('part','BRAKE PAD WEAR SENSOR','刹车片磨损报警线。')]);
   brain.updateConfig({llm:{visionFallbackModel:'test-pro'}});
   await send('这是什么',[photo]);
   await send('这是它装在车上的位置',[extra]);
   assert.ok(brain.hasPendingPart('group:test','1'));
   assert.match(await send('卡在摩擦片边上，接细线'),/报警线/);
+  assert.deepEqual(calls.map(c=>c.model),Array(3).fill(brain.visionModel));
 });
 
 test('independent disagreement asks directly and a text-only follow-up sees the original photo',async()=>{

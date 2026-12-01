@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { PERSONA_PATH, readPersona } from './config.js';
 import { formatGlobal } from './global.js';
 import { findPartReferences } from './parts-gallery.js';
-import { choosePartQuestion, clarificationFormat, evidencePrompt, explainedRearLamp, expertPrompt, galleryChoice, identificationFormat, insufficient, isAirFilterHint, linkedToOriginal, namingOnly, partCaption, PendingParts, readDecision, rearCenter, repairTargetFormat, requestDetail, reviewFamily, specificQuestion, supplementFormat, supportedExpert, supportedReview, uncertainDecision } from './part-clarification.js';
+import { choosePartQuestion, clarificationFormat, evidencePrompt, explainedRearLamp, galleryChoice, identificationFormat, insufficient, isAirFilterHint, linkedToOriginal, namingOnly, partCaption, PendingParts, readDecision, rearCenter, repairTargetFormat, requestDetail, reviewFamily, specificQuestion, supplementFormat, supportedReview, uncertainDecision } from './part-clarification.js';
 
 const MAX_TOOL_ROUNDS = 4;
 const MAX_BUBBLE_CHARS = 150;
@@ -119,25 +119,6 @@ export class Brain {
     return null;
   }
 
-  async #expertReview(photos, context) {
-    const model = this.cfg.llm?.visionFallbackModel;
-    if (!model || model === this.visionModel || !photos.length) return null;
-    try {
-      const result = await this.llm.chat({model, directAnswer:true, temperature:0, maxTokens:700,
-        timeoutMs:30000, retries:0, messages:[
-          {role:'system',content:expertPrompt()},
-          {role:'user',content:[...photos.map(url=>({type:'image_url',image_url:{url}})),
-            {type:'text',text:'请复核第一张照片的实际维修对象。以下是用户对话和待核对的线索。'+JSON.stringify(context)}]}
-        ]});
-      const decision = readDecision(result.content);
-      if (supportedExpert(decision) && (!context.newPhotos || linkedToOriginal(decision))) return {answer:partCaption(decision.label,decision.caption.trim())};
-      return {question:specificQuestion(decision?.question)};
-    } catch (err) {
-      this.logger.warn('汽配强模型复核未完成：'+err.message);
-      return null;
-    }
-  }
-
   async describeImages(images, { allowReasoningFallback = true, usePartsGallery = true, previousGallery = false, onPartsLookup, onUncertain, onIdentified, description = '' } = {}) {
     if (!images?.length) return '';
     const captions = [];
@@ -149,14 +130,6 @@ export class Brain {
         const question = choosePartQuestion([specificQuestion(missing),requestDetail(hint)], {evidence,notes:description});
         onUncertain?.({ index:i, question, photo:dataUrl, evidence });
         return question;
-      };
-      const resolveOrAsk = async (hint, evidence, missing) => {
-        const expert = dataUrl && await this.#expertReview([dataUrl],{userDescription:description.slice(0,1200),unverifiedDraft:hint});
-        if (expert?.answer) {
-          onIdentified?.(i);
-          return expert.answer;
-        }
-        return ask(hint,evidence,expert?.question || missing);
       };
       try {
         const input = list[i];
@@ -313,7 +286,7 @@ export class Brain {
             /灯泡|灯座|灯壳|灯具|灯组/.test(decision?.caption || '');
           const visualHint = [firstLabel, text.slice(0,160)].join(' ');
           const filterSeen = isAirFilterHint(visualHint);
-          text = await resolveOrAsk(visualHint, filterSeen ? 'filter' : lampSeen ? 'lamp' : '',
+          text = ask(visualHint, filterSeen ? 'filter' : lampSeen ? 'lamp' : '',
             missingTarget || decision?.question);
         } else if (identifying && decision?.kind === 'part') {
           text = partCaption(finalLabel, text);
@@ -343,7 +316,7 @@ export class Brain {
         else captions.push(list.length > 1 ? `图${i + 1}：没看清` : '这张图没看清');
       } catch (err) {
         this.logger.warn(`图片识别失败：${err.message}`);
-        const message = identifying ? await resolveOrAsk('', '') : '这张图没看清';
+        const message = identifying ? ask('', '') : '这张图没看清';
         captions.push(list.length > 1 ? `图${i + 1}：${message}` : message);
       }
     }
@@ -460,14 +433,6 @@ export class Brain {
       return decision.kind === 'part' ? partCaption(decision.label, decision.caption.trim()) : decision.caption.trim();
     }
     const earlierQuestions = [...(pending.earlierQuestions || []), pending.question].slice(-4);
-    const expert = await this.#expertReview(photos, {
-      priorDescription:pending.notes, earlierQuestions:pending.earlierQuestions || [],
-      lastQuestion:pending.question, newDescription:note, newPhotos:added, unverifiedDraft:decision?.caption
-    });
-    if (expert?.answer) {
-      this.pendingParts.clear(key);
-      return expert.answer;
-    }
     if (earlierQuestions.length >= 2) {
       this.pendingParts.clear(key);
       return '根据目前的照片和补充信息，还无法可靠确定这件配件。';
@@ -477,7 +442,7 @@ export class Brain {
       pending.evidence === 'filter' ? '可以拍一下放滤芯的盒子和旁边连着的管道吗？' :
       requestDetail([decision?.label,decision?.caption].filter(Boolean).join(' '));
     const evidence = rearPosition ? 'lamp' : pending.evidence;
-    const question = choosePartQuestion([expert?.question,suggested,fallback], {evidence,notes,previous:earlierQuestions});
+    const question = choosePartQuestion([suggested,fallback], {evidence,notes,previous:earlierQuestions});
     this.pendingParts.set(key, {...pending, photos, notes, question, earlierQuestions, lastAnswer:note, evidence});
     return question;
   }

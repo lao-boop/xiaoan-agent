@@ -11,6 +11,51 @@
     "rate": 0.963
   },
   "notes": [
-    "Lab result on 1,000 images; field performance varies with angle, light and vehicle."
-  ]
+    "Same 1,000 catalog images. Uncertain cases received a prewritten clue about installation or function in the follow-up arm. Field accuracy and two-round accuracy were not measured here.",
+    "with_knowledge_base and without_knowledge_base describe the earlier full-agent experiment with a different routing protocol."
+  ],
+  "current_workflow": {
+    "model": "deepseek-flash",
+    "knowledge_base": true,
+    "pro_review": false,
+    "max_user_followups": 2
+  },
+  "paired_catalog_trial": {
+    "images": 1000,
+    "classes": 47,
+    "simulated_followups_per_image_max": 1,
+    "flash_only_correct": 848,
+    "flash_gallery_first_correct": 942,
+    "flash_gallery_pro_correct": 907,
+    "flash_gallery_followup_correct": 977,
+    "followup_accuracy": 0.977,
+    "same_routed_images": 139,
+    "correct_on_routed_pro": 46,
+    "correct_on_routed_followup": 116,
+    "pro_calls_in_followup_arm": 0,
+    "followup_correct_per_100": [
+      99,
+      97,
+      97,
+      95,
+      99,
+      98,
+      99,
+      98,
+      98,
+      97
+    ],
+    "vs_first": {
+      "gain": 35,
+      "loss": 0,
+      "both": 942,
+      "neither": 23
+    },
+    "vs_pro": {
+      "gain": 70,
+      "loss": 0,
+      "both": 907,
+      "neither": 23
+    }
+  }
 }
