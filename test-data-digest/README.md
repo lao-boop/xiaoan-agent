@@ -1,6 +1,6 @@
 # Agent 测试数据精简包
 
-完整测试数据目录共 **47,712 个文件 / 15.9 GB**，不适合直接放入 GitHub。
+完整测试数据目录共 **47,737 个文件 / 15.9 GB**，不适合直接放入 GitHub。
 
 这里采用“**指针 + 清单 + 脚本**”的结构：
 
@@ -62,7 +62,7 @@ hf upload Lao0118/agent-test-data "C:\Users\潘旭忠\Desktop\Agent测试总库"
 当前钉死的 revision：
 
 ```text
-ea640bdf86ae441cdd09192a045d08b7fd62d1f3
+14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21
 ```
 
 ### 2. 下载并校验
@@ -102,7 +102,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
       "revision": "<commit-sha>"
     }
   },
-  "stats": { "files": 47712, "bytes": 17072523590 },
+  "stats": { "files": 47737, "bytes": 17075915725 },
   "files": [
     {
       "path": "Agent拟人化功能测试数据与说明/...",
@@ -127,9 +127,11 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
 | 汽修识图 · 历史完整 Agent | 有知识库 989/1,000，无知识库 963/1,000。本组使用旧版分流和追问规则。 |
 | 四项生成 | 400/400 输出通过；模型调用 500/501；平均 9.6s |
 
+本轮汽修识图的[四组逐题记录](https://huggingface.co/datasets/Lao0118/agent-test-data/tree/14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E6%B1%BD%E4%BF%AE%E8%AF%86%E5%9B%BE%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/06%20%E5%8D%83%E5%9B%BE%E8%AF%86%E5%9B%BE%E6%B5%81%E7%A8%8B%E5%AF%B9%E7%85%A7)和[更新后的 Word 报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E6%B1%BD%E4%BF%AE%E8%AF%86%E5%9B%BE%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/00%20%E6%B1%BD%E4%BF%AE%E8%AF%86%E5%9B%BE%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx)保存在同一数据版本。
+
 ## 注意
 
 - 这是**测试归档摘要**，不是线上 SLA，也不代表真实业务场景的稳定准确率。
-- 完整原始数据包含录音、图片、聊天记录和业务单据，默认不公开上传。
+- 当前 Hugging Face 数据集公开可读。此次新增内容为配件目录图的识别结果、模拟追问和评分记录。
 - 如果 HF 仓库是 private，下载会使用 `hf auth login` 保存的 token；也可以设置 `HF_TOKEN`。不要把 token 写进仓库。
 - 公开前必须脱敏：客户姓名、手机号、车牌、VIN、聊天记录。

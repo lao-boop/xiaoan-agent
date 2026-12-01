@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "dataset": "agent-test-data",
-  "version": "2026.11.26",
-  "generated_at": "2026-11-26T02:49:22.907672+00:00",
+  "version": "2026.12.01",
+  "generated_at": "2026-12-01T14:35:17.352303+00:00",
   "sources": {
     "huggingface": {
       "repo": "Lao0118/agent-test-data",
       "repo_type": "dataset",
-      "revision": "ea640bdf86ae441cdd09192a045d08b7fd62d1f3",
+      "revision": "14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21",
       "url": "https://huggingface.co/datasets/Lao0118/agent-test-data",
-      "resolved_revision": "ea640bdf86ae441cdd09192a045d08b7fd62d1f3",
-      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/ea640bdf86ae441cdd09192a045d08b7fd62d1f3"
+      "resolved_revision": "14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21",
+      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21"
     }
   },
   "stats": {
-    "files": 47712,
-    "bytes": 17072523590
+    "files": 47737,
+    "bytes": 17075915725
   },
   "files": [
     {
@@ -237080,8 +237080,8 @@
     },
     {
       "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/00 汽修识图功能测试报告.docx",
-      "bytes": 31985,
-      "sha256": "2e1f36cfe64d849410418caede939788cd8b4852537b5b9435881866ee1acef5",
+      "bytes": 33186,
+      "sha256": "4dbbeab5aa8bd546c824eeb59170a97d5c70d3246657f3b47948dd3af6f36487",
       "category": "Agent多模态测试数据与说明"
     },
     {
@@ -275296,6 +275296,156 @@
       "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/05 数据源与原始交付/配件识别历史交付.zip",
       "bytes": 34861,
       "sha256": "1365ab240d31fa7059dc68c2d92384a23f2de004cae4a9a218e02bb7ff495034",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/summary.json",
+      "bytes": 1565,
+      "sha256": "dc0a776b049e5e4c5351d7955dd94a0deda8248807d9c02795f2610f0350f2fa",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/paired.json",
+      "bytes": 272946,
+      "sha256": "64f68bb14a1898719d0da69294caa724399662ce186442778f14f309abfb26d6",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/pro.jsonl",
+      "bytes": 42844,
+      "sha256": "14efba3b7ab950bcc8c404fbb7c95ec6f6aef13d00c8e180f221a922cf64d9d7",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/protocol.json",
+      "bytes": 712,
+      "sha256": "0fcb5839821954ed7ab7a1a684384e15cc848202e60541d0dc36b0da52003b10",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/report.html",
+      "bytes": 256870,
+      "sha256": "fce2b727ba22a8f947bfe7319aeae17e80a9fdbbf6e7a5ca49bccd98aae66f2c",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/routing.json",
+      "bytes": 312457,
+      "sha256": "92250c48b856b595c4642f651ae68a2c35c99ccdecd22b1ad4d37cc0c47d792b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加Pro加图库/scores.json",
+      "bytes": 419,
+      "sha256": "caccbc7ca22a03f578459dc447671b1156e940cf2a9afff62e7436c92f1d7f5a",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/answers.jsonl",
+      "bytes": 72258,
+      "sha256": "a34677693a76897af64d71c9d0e38a07d1fa0e1e7fa67062c135370f9bbc8a9f",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/paired.json",
+      "bytes": 256462,
+      "sha256": "6ef3803dc66ba1d64ab99c20c03e0c652eff407b69bf5f23ad99a29a742ee7cb",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/protocol.json",
+      "bytes": 800,
+      "sha256": "4c4ebea6badd3e83e99e524d2ca84813db62ef266293f1f6550d1fea53034d56",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/questions.jsonl",
+      "bytes": 45758,
+      "sha256": "8e939acbded1e4e3f963e6509c57ae97d9805b3db6fcf390f5fab992366966bb",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/report.html",
+      "bytes": 323363,
+      "sha256": "aa1309898474a54db5a1a8493e1495e891ecc7740a2c1f0e9f4157a366892d4d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/review.json",
+      "bytes": 43,
+      "sha256": "0c8d213f19bc4744fbd5c769c7c93f00224fb2b316a4595b5c2a26557644a3fa",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库加追问/scores.json",
+      "bytes": 456,
+      "sha256": "7956a6d8b79d935c2c3f1d611057b3c79a29b08b7187ab767584655121007e3d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/answers.jsonl",
+      "bytes": 439915,
+      "sha256": "564eacccbdece2b21ae7cad4bd3bdfef34edf9b0132d139fad36dc067bcef2c4",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/paired.json",
+      "bytes": 338339,
+      "sha256": "d7a311403018130c93edfa1c413afc4da2c72aadac96d1eb109f7c4df92330ab",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/protocol.json",
+      "bytes": 571,
+      "sha256": "eb6c3f250e5e87c96a8ed52368d4b7ccf428bdaf7b2db3d21664e4f8c6368cfa",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/report.html",
+      "bytes": 312580,
+      "sha256": "2216a6bdda478a42ccc1814c0ef4b682bbe51521b5a60cd39c281d6d50447987",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/scores.json",
+      "bytes": 4122,
+      "sha256": "3c61855cb3a870c9702627e008d4d15a2fa9bebd2e7381b6aead0a458e9e5db2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash加图库首答/synonyms.json",
+      "bytes": 352,
+      "sha256": "8c3fb54b46acaaa0fb43990549c6234240cd26b4d088d77ea149059592dac7f0",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash独立首答/answers.jsonl",
+      "bytes": 350268,
+      "sha256": "6838a691ca2aa700688012677e4d39036f5c8c9bd7d0dd03c39658847c95012e",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash独立首答/grades.json",
+      "bytes": 154635,
+      "sha256": "749ed816cfa26a9a9cb0da47d870293f69ea9b2cfbcc11ae21637e00725a916f",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash独立首答/protocol.json",
+      "bytes": 355,
+      "sha256": "926c7f2a6dc5d2c14209c4523660c33ed212687f71440dd36483deaf05676b38",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash独立首答/report.html",
+      "bytes": 199407,
+      "sha256": "bb4c6dfcf64cd021421b7f2574448b4a978096f955ac9732582da75626d2e011",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent汽修识图功能测试数据与说明/06 千图识图流程对照/千图Flash独立首答/scores.json",
+      "bytes": 3437,
+      "sha256": "30bb91b6858da44463b80127d3a55822ff1c442b4f94d9a90a0243147ea3158c",
       "category": "Agent多模态测试数据与说明"
     },
     {
