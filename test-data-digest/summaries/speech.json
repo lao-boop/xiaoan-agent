@@ -24,5 +24,133 @@
     "sample": 100,
     "sentence_rate": 0.94,
     "char_rate": 0.9959
+  },
+  "banking_semantic_100": {
+    "n": 100,
+    "first": 96,
+    "final": 96,
+    "asked": 0,
+    "fail": 1,
+    "uncertain": 3,
+    "groups": {
+      "境外用卡": {
+        "n": 6,
+        "first": 6,
+        "final": 6,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "修改地址": {
+        "n": 7,
+        "first": 7,
+        "final": 7,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "手机银行故障": {
+        "n": 8,
+        "first": 7,
+        "final": 7,
+        "asked": 0,
+        "fail": 1,
+        "uncertain": 0
+      },
+      "取款限额": {
+        "n": 7,
+        "first": 6,
+        "final": 6,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 1
+      },
+      "查询余额": {
+        "n": 8,
+        "first": 8,
+        "final": 8,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "商业贷款": {
+        "n": 9,
+        "first": 9,
+        "final": 9,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "刷卡失败": {
+        "n": 8,
+        "first": 8,
+        "final": 8,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "账户存款": {
+        "n": 8,
+        "first": 8,
+        "final": 8,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "直接扣付款": {
+        "n": 7,
+        "first": 7,
+        "final": 7,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "冻结与停用": {
+        "n": 6,
+        "first": 6,
+        "final": 6,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "大额支付": {
+        "n": 6,
+        "first": 6,
+        "final": 6,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      },
+      "联名账户": {
+        "n": 8,
+        "first": 7,
+        "final": 7,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 1
+      },
+      "交易查询": {
+        "n": 7,
+        "first": 6,
+        "final": 6,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 1
+      },
+      "信用卡还款": {
+        "n": 5,
+        "first": 5,
+        "final": 5,
+        "asked": 0,
+        "fail": 0,
+        "uncertain": 0
+      }
+    },
+    "date": "2026-12-02",
+    "criterion": "整句业务语义完整；待核听计入总分母",
+    "source": "PolyAI/MINDS-14 zh-CN",
+    "run": "本地五模型，未启用在线整句复核",
+    "report": "https://huggingface.co/datasets/Lao0118/agent-test-data/blob/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Word/%E5%B0%8F%E5%AE%89%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx",
+    "evidence": "https://huggingface.co/datasets/Lao0118/agent-test-data/tree/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E9%93%B6%E8%A1%8C%E5%AE%A2%E6%9C%8D%E8%AF%AD%E4%B9%89%E5%A4%8D%E6%B5%8B100%E6%9D%A1"
   }
 }

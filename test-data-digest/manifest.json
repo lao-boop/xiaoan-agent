@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "dataset": "agent-test-data",
-  "version": "2026.12.01",
-  "generated_at": "2026-12-01T14:35:17.352303+00:00",
+  "version": "2026.12.02",
+  "generated_at": "2026-12-02T12:21:04.953870+00:00",
   "sources": {
     "huggingface": {
       "repo": "Lao0118/agent-test-data",
       "repo_type": "dataset",
-      "revision": "14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21",
+      "revision": "8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f",
       "url": "https://huggingface.co/datasets/Lao0118/agent-test-data",
-      "resolved_revision": "14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21",
-      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21"
+      "resolved_revision": "8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f",
+      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f"
     }
   },
   "stats": {
-    "files": 47737,
-    "bytes": 17075915725
+    "files": 47842,
+    "bytes": 17088841422
   },
   "files": [
     {
@@ -275972,8 +275972,8 @@
     },
     {
       "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/Word/小安语音识别功能测试报告.docx",
-      "bytes": 42394,
-      "sha256": "35a665a40a9059981c99b2dcc6013e571e979b20e7b5008565d8053eff0cb793",
+      "bytes": 43175,
+      "sha256": "a110bb16bb2786ddfad71e34a645dcbffd36d11bc525c191d305f60c89be901c",
       "category": "Agent多模态测试数据与说明"
     },
     {
@@ -285934,6 +285934,636 @@
       "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/原始测试数据/tools/word_choice/verify_audio.py",
       "bytes": 2083,
       "sha256": "5f9530957d0b9ca5ee7a9d1786d5de9cfada7a2bbb785bf82a2aea3fe56db55f",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60350fc8dbcea0ab8733a7c7.wav",
+      "bytes": 77902,
+      "sha256": "6c9d4af1a5f1f50002314be30aa58e21a76c53651c295024c385d0eee52529d0",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603510bbdbcea0ab8733a7ef.wav",
+      "bytes": 84728,
+      "sha256": "4fb113590185ffa6af66e03c4a404187aa2d60bc666889ba8c4c040a8fcd3601",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603510f36b30c74e5584c98e.wav",
+      "bytes": 53326,
+      "sha256": "3a3713152d363cc4dc2199b39b4cfb191d3991032e2e61f1b3c5610d247f7874",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603511246b30c74e5584c9af.wav",
+      "bytes": 98382,
+      "sha256": "79b295fccd8f895eb0aefb1b99c9b9da9b436f8fcce3a49e3b44c8c2c825c603",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603516366b30c74e5584cb40.wav",
+      "bytes": 259492,
+      "sha256": "e0f9c7ba6ac3518007771af94ef56f5c763b2e7f21dc9c442acc7b544f8465dd",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603518584c449c80694dc17b.wav",
+      "bytes": 461560,
+      "sha256": "107fb15cf31b9108b63fcc03a6f39944ab64056d617e7f5b40748bb6c631214d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603519876b30c74e5584cb7c.wav",
+      "bytes": 333220,
+      "sha256": "8112e338df519b40b566443e0d447e00ab1db703ce3f6025fc5b6ee1ea9173b9",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351ad86b30c74e5584cb8f.wav",
+      "bytes": 193956,
+      "sha256": "23cceec6b018c623f56b0e36c2851094a69df95b3211667adfc95bb6be8506f8",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351b444c449c80694dc1cf.wav",
+      "bytes": 178936,
+      "sha256": "1e9b86609f2d75820ce39254a0c39507913c3c5bf4668c8c6f3f70eb0b982bac",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351caadbcea0ab8733a8c0.wav",
+      "bytes": 148686,
+      "sha256": "26df207e5a64cc9016579d4ab05079c2ed6863a68b48f4801c5917e9fb616153",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351cf0dbcea0ab8733a8c7.wav",
+      "bytes": 118964,
+      "sha256": "3a4e403e37595b0656284a5e7a7391f2fb74994a5220f8c211893f542d447eba",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351d014c449c80694dc1ec.wav",
+      "bytes": 76536,
+      "sha256": "a351934fe8cb60aaa16d40e1c5e10ea96c4416bdc5bdfa972d0856ff62c09d99",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351d364c449c80694dc1f6.wav",
+      "bytes": 62884,
+      "sha256": "1623d943c4bd21db54b4899d55fcd5e08893d5b100db6e4f26959e3cc569c038",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351d48dbcea0ab8733a8ce.wav",
+      "bytes": 92214,
+      "sha256": "974006a307ecaf6f0cfc7dd9dfb40fefb6751e6722b7a65a85ad997f9622bcef",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351d664c449c80694dc207.wav",
+      "bytes": 210340,
+      "sha256": "ed2609cb8b6f1896c97cb32a7ba0d1d632bc5bd0f2d4c629eca96ef08a716e31",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351ea44c449c80694dc254.wav",
+      "bytes": 124324,
+      "sha256": "7036cd5090ccc1e317a3534940d72d62468a832ff568d1c935c28dea94232d75",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351eba6b30c74e5584cc00.wav",
+      "bytes": 124908,
+      "sha256": "dbc5261b3afa035daf5f6a99e3a0487b3bd0f95986bd5419dde1ca9c5a909ed2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351ee46b30c74e5584cc07.wav",
+      "bytes": 300452,
+      "sha256": "7428048cc7888908fa1cb45d896c82fdd3e0f4836875acbbd17a8493b7fbd271",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60351f704c449c80694dc27c.wav",
+      "bytes": 234916,
+      "sha256": "8c2bc516ab095576539f4667ea60e3d15697aacb4a48553729c8f4f6c59be496",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035207a6b30c74e5584cc41.wav",
+      "bytes": 89242,
+      "sha256": "3d1e8555437aa9932dd43214bae9f91a1d11c6fb5cae1f4e9fc86d2f4722c784",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603520aedbcea0ab8733a8f5.wav",
+      "bytes": 188494,
+      "sha256": "b5d3cca4c6d88daa4e049e30dab7d05d6f94c8789525bf5b2a3f23cf62e50442",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603521146b30c74e5584cc62.wav",
+      "bytes": 74382,
+      "sha256": "5d5439748259f384577a915a71d07f631b11b940f538513def1c4fce8faf677c",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603521194c449c80694dc2d1.wav",
+      "bytes": 350968,
+      "sha256": "6caca208574e73f40ee39d2cebc06bdc012c3b31e269957b08a295e0e2fbf896",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352126dbcea0ab8733a8fb.wav",
+      "bytes": 86270,
+      "sha256": "e4c934b52f4f0c0601915ee1537c5c09c2090a3d60058cacc99628957d0d8bfa",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603521b66b30c74e5584cc98.wav",
+      "bytes": 72896,
+      "sha256": "b465dea7d6dabcbfe607fb401bf86bdb3e3f685e691c2088b516d2be3457ca55",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035222f4c449c80694dc307.wav",
+      "bytes": 80632,
+      "sha256": "a1179a4be67266c91ace02a91020ad75706f0f68b9c9147a9c3f183f5c5f9684",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603523524c449c80694dc330.wav",
+      "bytes": 441442,
+      "sha256": "660b9e997d7dc13a21e51e3e49080af00b32b717e9263054707655215dee913a",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352362dbcea0ab8733a911.wav",
+      "bytes": 135312,
+      "sha256": "76705f89ec17918813cb80662c222cf1237cb938bbd38a3f2fd4d93764f24496",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035239a4c449c80694dc33d.wav",
+      "bytes": 60152,
+      "sha256": "af515067cf0d4e64909c438c40b491e118b91af99fec1508c2f57a63e34ce4e8",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035242a4c449c80694dc34b.wav",
+      "bytes": 75172,
+      "sha256": "b7efdc8259f559218ae23f3ba8f6533cc027a4c4e60c977f09eb05327996a963",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603524b86b30c74e5584cd0a.wav",
+      "bytes": 50596,
+      "sha256": "bec917bf341cb09cde83983813e1c49e0da5784571ec7f6956b0c3f61d4a7436",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035251f4c449c80694dc361.wav",
+      "bytes": 105208,
+      "sha256": "adb61f53aea267f0ed31e4d99e1d649e7b9ae7b636783d60c48403d7c2596618",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603526f1545f99407d4d7265.wav",
+      "bytes": 76536,
+      "sha256": "9eedf9e4feea865b83dae56b8c07de2eee011e3774600db7263337baa4f29a73",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035273b4c449c80694dc3aa.wav",
+      "bytes": 127054,
+      "sha256": "3a682ef9d076700559288b4bda6a31a44fed9bd310290a2d791a2200b844d94b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035274d4c449c80694dc3ac.wav",
+      "bytes": 120228,
+      "sha256": "c99f7dc1a65ec67e9f76bb76b90682e46512bf743ebbe2d5bcd510e8c8cd521c",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603528064c449c80694dc3cb.wav",
+      "bytes": 108562,
+      "sha256": "94f15a1b5cafc12d2ff4a852f5d0baef177f18b71d8d447c8bb49cb9c0b2de04",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603528386b30c74e5584cd83.wav",
+      "bytes": 110670,
+      "sha256": "4e531ebcf4322fe7ae9455a0a57a65144d0fa8c35806c2faf172b3d08fedc0e2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603528a9dbcea0ab8733a959.wav",
+      "bytes": 83298,
+      "sha256": "3697e83e2aedf4e03adf5d332ec55a20d80d45179aec968816736a2fed4a0be4",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603528d8dbcea0ab8733a960.wav",
+      "bytes": 66980,
+      "sha256": "fdf7b6447e5ac5746be8e0f173a688fd9f487ea3949ac41ce38135f945958471",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603528efdbcea0ab8733a961.wav",
+      "bytes": 95652,
+      "sha256": "2441a140acc3ecf95d54b9085bffdfead97b3af2fa58019189937e1cb6a4c65d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603529296b30c74e5584cda3.wav",
+      "bytes": 132516,
+      "sha256": "f1af4c47d9de849ba1cecbdec48419002b4f0b7b2e7269119fc428f558ae3eb9",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603529404c449c80694dc408.wav",
+      "bytes": 267684,
+      "sha256": "b77de9d4e8fdac6841e10bd2b22a19ae18c91c84bf3bc865436578bd2b07ebc2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035299fdbcea0ab8733a970.wav",
+      "bytes": 185764,
+      "sha256": "0641b1ac876c0a4b8779a44d7e1151124071f9327cbe913f95b78b0f0d161557",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603529cb4c449c80694dc426.wav",
+      "bytes": 144228,
+      "sha256": "1eb3b455d92bbae1739836b3423c6cc434a030d09b619129d7b9586a9d47a1fd",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352a674c449c80694dc454.wav",
+      "bytes": 56056,
+      "sha256": "a8e63b365034b156ce19991893b2df76c44dde070aa1dbc71a909957f2ba6a2d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352b286b30c74e5584cde6.wav",
+      "bytes": 174840,
+      "sha256": "ec5f3c06d2b2b99cc6f6206d771eb111181ad14fd76510f5d400fbb7c827b5a0",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352b78545f99407d4d729e.wav",
+      "bytes": 53326,
+      "sha256": "83dc61e46f2d231f51288ca44cbaabc65c85f0b12a4b6995e2b9f035ef9e720e",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352e00545f99407d4d72bc.wav",
+      "bytes": 66980,
+      "sha256": "be2a8704e1f5f093f18bb4b1cd0d50b9c5c45c47cd1d9daae4c8d1d628fd09cc",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352e4f545f99407d4d72be.wav",
+      "bytes": 141256,
+      "sha256": "83b74870b6b8899dec593cd587a91549e0747a1de072724a236e6cc80628c1e2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352f346b30c74e5584ce55.wav",
+      "bytes": 120450,
+      "sha256": "7bb203355830216690f2c36710402b9562a48d8e514ff7801fb12cf74756b4a3",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60352fa04c449c80694dc4ca.wav",
+      "bytes": 45134,
+      "sha256": "4c176a2b75183630f0d37397b1d1701c4dbe1a26d6eb19782e2c18e512c94744",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603530354c449c80694dc4d9.wav",
+      "bytes": 71076,
+      "sha256": "6f6a8e9cb38f3265d88c27e1a9a783e3be034a4e2d98d1a335c2882963e9075d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603530446b30c74e5584ce66.wav",
+      "bytes": 151658,
+      "sha256": "e3cb6d811e6f6d4e15f4324416e7d597cd15e70a4a7c254520c068786d55a901",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035305b4c449c80694dc4db.wav",
+      "bytes": 107940,
+      "sha256": "205951b033a322b1da2bf0608a417929f28d41c8f336ea2ad4bc8ad824598553",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603530e66b30c74e5584ce72.wav",
+      "bytes": 97016,
+      "sha256": "701cd5f1b25dfd3f3eebf2eae892e69f015ee4ec24335650f01470084034b820",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603531456b30c74e5584ce74.wav",
+      "bytes": 66980,
+      "sha256": "3b332edf17feb8f388ec4cb7f80ba0009e7125f252994731616e0a385a949a61",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035315f4c449c80694dc4e5.wav",
+      "bytes": 90190,
+      "sha256": "954867fb657b73a42c5ed4e4f887114d3f8d26004450a13616a08a87b93d9640",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603531744c449c80694dc4e6.wav",
+      "bytes": 68344,
+      "sha256": "bd3b9b774753ddd1a2c8d1f801a233a643ea7f86a43557f4fb9fe363a54344d0",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035321b6b30c74e5584ce7e.wav",
+      "bytes": 66980,
+      "sha256": "065ea6a5aead88ffaa0fb0ce97607746db5977b774a6ece59283469f19e14b19",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035329c6b30c74e5584ce83.wav",
+      "bytes": 72440,
+      "sha256": "f1c9e10845f2fca6be8dcf3bcf47dbfa509059330e134d41d3f7a1ef48bda1fc",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603533c86b30c74e5584ce91.wav",
+      "bytes": 114766,
+      "sha256": "3987cafd237476f002c529b4316753998759a67e987a55c4bd5fa3445c513c46",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603536766b30c74e5584ceaf.wav",
+      "bytes": 88824,
+      "sha256": "63540a8e7a46d22b627ed2a052f816fff751e9be47401841ecd92f50a0c1f903",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035369e4c449c80694dc50f.wav",
+      "bytes": 148900,
+      "sha256": "9bfe76567098f600e2485f43a4295e85926ac1c4c0864bbe01d3bda0af275921",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035378d545f99407d4d72ff.wav",
+      "bytes": 284068,
+      "sha256": "98219a61de5a8d291aa712b237389d7fe7f5bc4d288bff0ea46c6bf05e70709b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603539a06b30c74e5584cef0.wav",
+      "bytes": 143438,
+      "sha256": "265d822c4fbb3fbaa9f94effaf70a80a1e0535a313d7bf733601ae303abe1cf3",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60353a4c6b30c74e5584cefe.wav",
+      "bytes": 101112,
+      "sha256": "b6b9d27282eb5c990ace0a5c2bf346b837520509857f13636401ecede28a0e1d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60353ac86b30c74e5584cf07.wav",
+      "bytes": 64248,
+      "sha256": "e9539834f214418b6575d007e254bedb25a77a28f0aa699ccb093e4ecdd2dbc1",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60353fc36b30c74e5584cf29.wav",
+      "bytes": 81998,
+      "sha256": "6538056fb449ecd4b9087b478da4cef2919e590c95e0bb69e3ba659563bd6747",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603541694c449c80694dc57d.wav",
+      "bytes": 148900,
+      "sha256": "bc3d75abef16a4534b96540bb94db843ba26fab99419e66590ad3aff2e881bb1",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603542fb4c449c80694dc597.wav",
+      "bytes": 74382,
+      "sha256": "9902823e8a092aac28e50809a46480ba50d31492fc2c88f08545ebef3c07c3b7",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603543b44c449c80694dc5a6.wav",
+      "bytes": 83298,
+      "sha256": "d2f4a1a0c6c29462d2644764454d24df33e0ae77ef1c8c80d9e976649c587f29",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60354478dbcea0ab8733aa1a.wav",
+      "bytes": 90728,
+      "sha256": "d0f406fbedd51c9c8253386cdad6f69bb37302e1de380a480bf3c9fc7a6897f7",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603544ba6b30c74e5584cf69.wav",
+      "bytes": 108562,
+      "sha256": "da741b0a1d659797376b2c07533298745298e50ac8c5fdcc4320bfee5df6b29b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603545666b30c74e5584cf7a.wav",
+      "bytes": 184398,
+      "sha256": "3021b5ac89330fd05511f8a56be74d078f9b5ac3608be89fef49d14787b4f890",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035457c4c449c80694dc5c7.wav",
+      "bytes": 124324,
+      "sha256": "586f2d310e2d77187f27b066354c59db7a1c7759137caf083bca77853b96bf27",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603545886b30c74e5584cf81.wav",
+      "bytes": 166518,
+      "sha256": "0ac460ba37d5bfeb4de0d53f68900673f75a4d8c68341336145780be2284c461",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60354593dbcea0ab8733aa20.wav",
+      "bytes": 116132,
+      "sha256": "5dafb2a23c4e760ee70ceb36165db2f780b8bb2988037d5ebb0f956dec9d4bab",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60354594dbcea0ab8733aa21.wav",
+      "bytes": 105590,
+      "sha256": "f3b586c90f4eb1ac11962d3afbe6c73835419750293712f532ae9405b3395778",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603545bc4c449c80694dc5cf.wav",
+      "bytes": 139342,
+      "sha256": "329b99af02d3668d30563923c54b7cddca9e1bc887ecea2590bf3cc2b1d519a2",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603545f4dbcea0ab8733aa29.wav",
+      "bytes": 65466,
+      "sha256": "aad85c3a7ef970a6fd56c51f837866f8786111c57d4f34bf9c90fa26b3ca4a08",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603545fcdbcea0ab8733aa2a.wav",
+      "bytes": 133824,
+      "sha256": "542de74c78bb792e0221e1f8a069c4fb43377d9cfc42d0e6720db6c3a4806097",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603546104c449c80694dc5d5.wav",
+      "bytes": 170744,
+      "sha256": "7edc9540fc2b03b07afbe03298be72badabdbcf9691b665e62b9bfab14d9da18",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035463cdbcea0ab8733aa2f.wav",
+      "bytes": 113400,
+      "sha256": "789ed19253a921ccb997ee37d5e10eb2f6a7fa17acc918819367943eb0121ea5",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603546414c449c80694dc5da.wav",
+      "bytes": 224476,
+      "sha256": "96c6b6897f9580631c05f191b64498a71a5cc6ee06a1d7936b6acf0e7a03bf7c",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603546956b30c74e5584cf98.wav",
+      "bytes": 99748,
+      "sha256": "bc07c7931ecb240c18e276e7ad8eab4cb8ffe39d5f2eabfdc1b459902b9d9417",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603546be4c449c80694dc5e8.wav",
+      "bytes": 65614,
+      "sha256": "b41d591e21c5d56aafca41f8d9005f9136613af38650095fc3ef8cbf301df34d",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035473c4c449c80694dc5f8.wav",
+      "bytes": 99748,
+      "sha256": "9fc66ce515b49fbf4d7b1a2809e89e0c33728329da9ba330466023f38ce71db6",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6035498f4c449c80694dc609.wav",
+      "bytes": 127880,
+      "sha256": "360ce1abb4cca9332018cd5cb3e8355c7c833ad1ae0ca539c1c018fac24b456b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603642aa6b30c74e5584d21a.wav",
+      "bytes": 122958,
+      "sha256": "0e4201048ef06aa9e97e5e69c0b017fc3910d2a8687f3ad14c46af92ff0c5999",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603643014c449c80694dc8b4.wav",
+      "bytes": 87460,
+      "sha256": "8b527145dd76751c3cc3649a085a85d7224d7b7001eea860d3c109a6648b80bc",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6036436a4c449c80694dc8b9.wav",
+      "bytes": 64248,
+      "sha256": "3804c7835489689f458f82046e8e0cbb54293e9c32a1b1a9817fb8d622501a5a",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60364912545f99407d4d74d5.wav",
+      "bytes": 94286,
+      "sha256": "b2ba22857ec8c9c1888c89b7a61c49366b8455b045a4de651e18dc6e98c9cf2b",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60364e846b30c74e5584d28a.wav",
+      "bytes": 118862,
+      "sha256": "882fac8d13fa2cc47344ab90ea08bfc9c08871042f324752cea95c2bb45079d4",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603657776b30c74e5584d311.wav",
+      "bytes": 57422,
+      "sha256": "2b1df1c0a9d3cf2d89810372a2e56b584f663b8a0d9e4c8937f74cdc5db462ef",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603657c14c449c80694dc993.wav",
+      "bytes": 47864,
+      "sha256": "cc5f00a06810dfd275b03eaa2f508231483a38b33cd11e7fcc7a55b62cfe356f",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/6036583b4c449c80694dc99e.wav",
+      "bytes": 144228,
+      "sha256": "20f8aff3a9e9757baae8c0d2c8595e25374d7707ccfe2600c14696b3cbd2c68c",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/60365c2c6b30c74e5584d329.wav",
+      "bytes": 81812,
+      "sha256": "01a53e78409431a2c4f79720cf923123d8410bacb94df040512439e9d531762f",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603671636b30c74e5584d36c.wav",
+      "bytes": 157092,
+      "sha256": "c45c41832295340635b209dc37f7cd912df66d0f8bbda5c58d10dd972f5d30a6",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603671acdbcea0ab8733abeb.wav",
+      "bytes": 181668,
+      "sha256": "d02cbaf62ad4f91d305c453776b6cac2bb629028a697c9b54ec40a87efa7caf7",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/audio/603671b34c449c80694dc9f0.wav",
+      "bytes": 87756,
+      "sha256": "296c0298e13282f8a4556606ac01c31e23a950be77aed81d94e85b623601176e",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/复测报告.html",
+      "bytes": 40984,
+      "sha256": "199e25705122876b71354eb26e890067d76e0148225a19291b838d6374ec7764",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/样本清单.json",
+      "bytes": 52639,
+      "sha256": "e23e42d6a4bdefa1db76123cabc42f20ecfed3216e7b8ff619d9def2867691e8",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/统计.json",
+      "bytes": 1817,
+      "sha256": "e229e6a877abf89aad3a274ad8a66a5ecb1909d34143c2b584b8fc62188811fe",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/评分用独立复听.jsonl",
+      "bytes": 2057,
+      "sha256": "6b0209a3050fb269980c88dc93872818cb8c86d226ae293ecac00a5f06a9ef73",
+      "category": "Agent多模态测试数据与说明"
+    },
+    {
+      "path": "Agent多模态测试数据与说明/Agent语音识别功能测试数据与说明/银行客服语义复测100条/语义判定明细.json",
+      "bytes": 95005,
+      "sha256": "1ebae7d8fcd62e7e860fb2c9f8c97386b08a5b6edc7c6aedf57beebc5f429cd0",
       "category": "Agent多模态测试数据与说明"
     },
     {

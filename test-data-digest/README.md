@@ -1,6 +1,6 @@
 # Agent 测试数据精简包
 
-完整测试数据目录共 **47,737 个文件 / 15.9 GB**，不适合直接放入 GitHub。
+完整测试数据目录共 **47,842 个文件 / 15.9 GB**，不适合直接放入 GitHub。
 
 这里采用“**指针 + 清单 + 脚本**”的结构：
 
@@ -62,7 +62,7 @@ hf upload Lao0118/agent-test-data "C:\Users\潘旭忠\Desktop\Agent测试总库"
 当前钉死的 revision：
 
 ```text
-14626a0fa8ebc4e43ac9ae244ea3d4150b67bb21
+8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f
 ```
 
 ### 2. 下载并校验
@@ -102,7 +102,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
       "revision": "<commit-sha>"
     }
   },
-  "stats": { "files": 47737, "bytes": 17075915725 },
+  "stats": { "files": 47842, "bytes": 17088841422 },
   "files": [
     {
       "path": "Agent拟人化功能测试数据与说明/...",
@@ -122,6 +122,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
 | 传话 | 老板→员工 156/160，老板→群聊 156/160；定时 50/50；附件基础 100/100 |
 | 上下文容量 | 5k/10k/20k 各 1,000 题；reviewed 2,889/3,000 = 96.3% |
 | 语音识别 | 500 条综合：句 83.2% / 字 97.5%；业务 200 条：句 91.5% / 字 99.45% |
+| 银行客服口语 · 2026 年 12 月 | 14 类请求共 100 条，按业务语义通过 **96/100**，1 条明确错误，3 条待核听，0 条触发追问。[Word 报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Word/%E5%B0%8F%E5%AE%89%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx) · [逐句记录和录音](https://huggingface.co/datasets/Lao0118/agent-test-data/tree/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E9%93%B6%E8%A1%8C%E5%AE%A2%E6%9C%8D%E8%AF%AD%E4%B9%89%E5%A4%8D%E6%B5%8B100%E6%9D%A1) |
 | 文档识别 | PPT 2,000 页 1,950/2,000 = 97.5%；Word/Excel 达到 95% 目标 |
 | 汽修识图 · 同图流程对照 | 仅 Flash 84.8%，加图库首图 94.2%。对相同 139 张疑难图，Pro 看原图最终 90.7%，直接追问一次最终 **97.7%**。详见 [逐组结果](summaries/auto_parts.json)。 |
 | 汽修识图 · 历史完整 Agent | 有知识库 989/1,000，无知识库 963/1,000。本组使用旧版分流和追问规则。 |
