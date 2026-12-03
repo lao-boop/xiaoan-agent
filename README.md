@@ -31,7 +31,7 @@
 
 ## 测试结果
 
-以下为截至 2026 年 12 月 2 日归档的功能测试。各项分别按问卷、句子、问题、图片、页面或投递任务计分。
+以下为截至 2026 年 12 月 3 日归档的功能测试。各项分别按问卷、句子、问题、图片、页面或投递任务计分。
 
 | 测试项 | 样本与结果 |
 | --- | --- |
@@ -39,6 +39,7 @@
 | 业务语音 | 200 条录音，自动转写整句正确 **180/200（90.0%）**；完成 5 次模拟文字追问后为 **183/200（91.5%）**。 |
 | 银行客服口语 | 五模型本地识别 14 类请求，整句语义通过 **96/100**，1 条明确错误，3 条待核听，未触发追问。待核听保留在分母内。[完整报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Word/%E5%B0%8F%E5%AE%89%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx) · [逐句数据](https://huggingface.co/datasets/Lao0118/agent-test-data/tree/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E9%93%B6%E8%A1%8C%E5%AE%A2%E6%9C%8D%E8%AF%AD%E4%B9%89%E5%A4%8D%E6%B5%8B100%E6%9D%A1) |
 | 长对话检索 | 5,000 条历史消息下答对 **968/1,000** 题；20,000 条下答对 **967/1,000** 题。 |
+| 长期对话记忆 | LongMemEval-S 全量自动判对 **328/500（65.6%）**。改进偏好检索后，同一批 30 道用户偏好题从 **11/30（36.7%）** 提高到 **14/30（46.7%）**。[完整报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx) · [偏好逐题对照](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE/LongMemEval-S%E7%94%A8%E6%88%B7%E5%81%8F%E5%A5%BD30%E9%A2%98%E9%80%90%E9%A2%98%E5%AF%B9%E7%85%A7.jsonl) |
 | 汽配识图 | 同一批 1,000 张目录图，Flash＋图库首图答对 **942 张（94.2%）**。对 139 张疑难图直接追问一次并给出预设线索后，累计答对 **977 张（97.7%）**。相同疑难图交给 Pro 看原图时，累计答对 **907 张（90.7%）**。 |
 | Office 读取 | Word 原文提取 **167/168**，Excel 单元格取值 **166/166**。PPT 第二轮已评分的 561 页中通过 **549 页（97.86%）**，另有 1,725 页未评分。 |
 | 文档与图片生成 | 各项最近完整批次中，Word、PPT、Excel 产物分别通过 **100/100**，图片通过 **99/100**。 |
