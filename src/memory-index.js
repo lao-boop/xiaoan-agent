@@ -4,6 +4,74 @@
  */
 const STOP = new Set(['的', '了', '是', '在', '我', '你', '他', '她', '它', '我们', '你们', '他们', '这', '那', '一个', '一下', '什么', '怎么', '就是', '还是', '然后', '因为', '所以', '但是', '可以', '没有']);
 
+// Common English function words otherwise dominate long, conversational questions.
+const englishStop = new Set(('a an the and or of for from in on at to with by as i me my mine we our you your it its ' +
+  'he she his her they them their was were is are be been being do did does have had has am will would can could ' +
+  'should may might this that these those what when where how which who whom why there any some all so than then ' +
+  'please tell know remember many much about mentioned previous previously said').split(' '));
+
+export function englishTerms(text) {
+  const words = String(text).toLowerCase().match(/[a-z0-9]+/g) || [];
+  const terms = [];
+  for (let word of words) {
+    if (englishStop.has(word) || word.length === 1 && !/\d/.test(word)) continue;
+    // Keep identifiers and inflectional stems consistent between input and query.
+    if (/^[a-z]+$/.test(word) && word.length > 4) {
+      if (/ies$/.test(word)) word = word.slice(0,-3) + 'y';
+      else if (/(?:ches|shes|xes)$/.test(word)) word = word.slice(0,-2);
+      else if (/ing$/.test(word) && word.length > 5) word = word.slice(0,-3).replace(/([b-df-hj-np-tv-z])\1$/, '$1');
+      else if (/ed$/.test(word) && word.length > 5) word = word.slice(0,-2).replace(/([b-df-hj-np-tv-z])\1$/, '$1');
+      else if (/s$/.test(word) && !/(?:ss|us|is)$/.test(word)) word = word.slice(0,-1);
+    }
+    terms.push(word);
+  }
+  return terms;
+}
+
+export function buildEnglishIndex(turns) {
+  const docs = turns.map(t => {
+    const words = englishTerms(t?.content || '');
+    const counts = new Map();
+    for (const word of words) counts.set(word, (counts.get(word) || 0) + 1);
+    return {counts,length:words.length};
+  });
+  const df = new Map();
+  for (const doc of docs) {
+    for (const word of doc.counts.keys()) df.set(word,(df.get(word) || 0) + 1);
+  }
+  const averageLength = docs.reduce((sum,doc) => sum + doc.length,0) / docs.length || 1;
+  const idf = new Map();
+  for (const [term,count] of df) idf.set(term, Math.log(1 + (docs.length - count + 0.5) / (count + 0.5)));
+  return {docs,idf,averageLength};
+}
+
+// BM25 uses document frequency and length rather than rewarding any substring
+// match (e.g. "me" inside "time"). Rank the message carrying the requested role.
+export function englishScores(index, turns, query) {
+  const {docs,idf,averageLength} = index;
+  const terms = [...new Set(englishTerms(query))].filter(term => idf.has(term));
+  const weights = terms.map(term => idf.get(term));
+  const scores = docs.map(doc => {
+    const norm = 1.2 * (0.35 + 0.65 * doc.length / averageLength);
+    let score = 0;
+    for (let i=0; i<terms.length; i++) {
+      const freq = doc.counts.get(terms[i]) || 0;
+      score += weights[i] * (2.2 * freq) / (freq + norm);
+    }
+    return score;
+  });
+  // A terse answer can refer back to a topic named in the adjacent turn.
+  const asksAssistant = /\byou\s+(?:(?:had|have|once|previously|originally|first)\s+)*(?:gave|said|suggest|recommend|provide|mention|list|tell|told|call|nam|creat|writ|wrot|advis|explain|describ)|\b(?:your|you['’]?(?:d|ve))\s+(?:previous|suggestion|recommendation|advice|answer)/i.test(query);
+  const asksUser = !asksAssistant && /\b(i|my|mine|me|we|our)\b/i.test(query);
+  return scores.map((score,i) => {
+    const role = turns[i]?.role;
+    const partner = role === 'assistant' ? i-1 : i+1;
+    const nearby = turns[partner] && turns[partner].role !== role ? scores[partner] || 0 : 0;
+    const roleWeight = asksAssistant && role === 'assistant' || asksUser && role === 'user' ? 1.35 : 1;
+    return roleWeight * (score + 0.18 * nearby);
+  });
+}
+
 export function tokenize(text) {
   const s = String(text || '').toLowerCase();
   const tokens = [];
