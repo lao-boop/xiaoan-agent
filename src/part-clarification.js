@@ -236,8 +236,16 @@ export function requestDetail(hint = '') {
 }
 
 // Keep recent evidence per sender, with an overall memory bound for embedded photos.
-export class PendingParts {
+export class PhotoContextCache {
   entries = new Map();
+  constructor(maxBytes = 64 * 1024 * 1024) {
+    this.maxBytes = maxBytes;
+  }
+  clearChat(chatKey) {
+    for (const key of this.entries.keys()) {
+      if (JSON.parse(key)[0] === chatKey) this.clear(key);
+    }
+  }
   get(key) { return this.entries.get(key)?.value; }
   clear(key) {
     clearTimeout(this.entries.get(key)?.timer);
@@ -252,9 +260,11 @@ export class PendingParts {
     let total = 0;
     for (const entry of this.entries.values()) total += entry.bytes;
     for (const [oldKey, entry] of this.entries) {
-      if (this.entries.size <= 128 && total <= 64 * 1024 * 1024) break;
+      if (this.entries.size <= 128 && total <= this.maxBytes) break;
       total -= entry.bytes;
       this.clear(oldKey);
     }
   }
 }
+
+export { PhotoContextCache as PendingParts };

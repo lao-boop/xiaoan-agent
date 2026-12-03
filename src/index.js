@@ -1308,6 +1308,7 @@ async function handleCommand(chat, text) {
       ].join('\n');
     }
     case '/reset':
+      brain.clearPhotos(chat.key);
       memory.clear(chat.key);
       return '好，之前聊的我都忘了。';
     case '/draw': {
@@ -3851,7 +3852,7 @@ const consoleServer = new ConsoleServer({
     setPersona: (text) => writePersona(text),
     listSessions: () => memory.list(),
     getSession: (key) => memory.get(key),
-    deleteSession: (key) => memory.remove(key),
+    deleteSession: (key) => { brain.clearPhotos(key); memory.remove(key); },
     logs: (n) => logger.tail(n),
     reconnect: () => {
       onebot.stop();

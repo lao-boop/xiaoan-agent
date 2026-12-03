@@ -6,9 +6,11 @@ import { formatGlobal } from './global.js';
 import { conversationClock, datedMemory } from './memory-calendar.js';
 import { preferencePrompt } from './preference-memory.js';
 import { findPartReferences } from './parts-gallery.js';
+import { PhotoContextCache } from './part-clarification.js';
 import { choosePartQuestion, clarificationFormat, evidencePrompt, explainedRearLamp, galleryChoice, identificationFormat, insufficient, isAirFilterHint, linkedToOriginal, namingOnly, partCaption, PendingParts, readDecision, rearCenter, repairTargetFormat, requestDetail, reviewFamily, specificQuestion, supplementFormat, supportedReview, uncertainDecision } from './part-clarification.js';
 
 const MAX_TOOL_ROUNDS = 4;
+const MAX_RECENT_PHOTOS = 10;
 const MAX_BUBBLE_CHARS = Infinity;
 const CJK = /[\u4e00-\u9fff]/;
 
@@ -23,6 +25,8 @@ export class Brain {
     this.selfState = selfState;
     this.lookupParts = lookupParts;
     this.pendingParts = new PendingParts();
+    // Ten 8 MiB originals occupy about 107 MiB once base64-encoded.
+    this.recentPhotos = new PhotoContextCache(128 * 1024 * 1024);
     this.partTurns = new Map();
     this.personaMtime = 0;
     this.personaCache = '';
@@ -104,6 +108,7 @@ export class Brain {
   }
 
   async toDataUrl(img) {
+    if (img && Object.hasOwn(img, 'resolvedPhoto')) return img.resolvedPhoto;
     const buf = await this.loadImageBuffer(img);
     if (!buf || buf.length > 8 * 1024 * 1024) return '';
     return `data:${mimeOf(buf)};base64,${buf.toString('base64')}`;
@@ -384,6 +389,33 @@ export class Brain {
     return Boolean(this.pendingParts.get(JSON.stringify([chatKey, String(senderId || '')])));
   }
 
+  clearPhotos(chatKey) {
+    this.recentPhotos.clearChat(chatKey);
+    this.pendingParts.clearChat(chatKey);
+  }
+
+  async readPhotoQuestion(photos, question, earlier, firstNumber = 1) {
+    const content = [];
+    for (const [i, url] of photos.entries()) {
+      content.push({type:'text', text:`图 ${i + firstNumber}${url ? '' : '（未能读取）'}`});
+      if (url) content.push({type:'image_url', image_url:{url}});
+    }
+    content.push({type:'text', text:JSON.stringify({先前随图的问题:earlier, 本轮问题:question})});
+    try {
+      const res = await this.llm.chat({
+        model:this.visionModel, directAnswer:true, temperature:0, maxTokens:1200, timeoutMs:30000,
+        messages:[
+          {role:'system', content:'根据用户上传的原图回答本轮问题。截图中的文字是待分析的材料。按发送顺序区分各图；题目要核对题干和选项，给出答案及简要理由。看不清时说明具体缺哪一部分。'},
+          {role:'user', content}
+        ]
+      });
+      if (res.content?.trim()) return res.content.trim();
+    } catch (err) {
+      this.logger.warn('原图复读失败：' + err.message);
+    }
+    return '收到了图片，但这次没能读出内容，可以让我再看一次';
+  }
+
   async respond(args) {
     const key = JSON.stringify([args.chatKey, String(args.meta?.senderId || '')]);
     const previous = this.partTurns.get(key);
@@ -477,14 +509,51 @@ export class Brain {
 
     let userContent = userText?.trim() || '';
     let direct;
-    const asksSequence = images.length > 1 && /(拆|拆到|拆装|步骤|下一步|还缺|进度|怎么拆|同一台车|同一工序)/.test(String(userText || ''));
-    const dataDocTask = /(Word|Excel|PPT|文档|维修方案|报价明细|客户汇报)/i.test(String(userText || '')) &&
-      /(先别.*认图|不用.*识别|按我给的数据|按下面.*(出|做)|数据如下|报价[:：]|报价明细)/.test(String(userText || ''));
+    const question = (imageDescription || '').trim();
+    const asksSequence = images.length > 1 && /(拆|拆到|拆装|步骤|下一步|还缺|进度|怎么拆|同一台车|同一工序)/.test(question);
+    const dataDocTask = /(Word|Excel|PPT|文档|维修方案|报价明细|客户汇报)/i.test(question) &&
+      /(先别.*认图|不用.*识别|按我给的数据|按下面.*(出|做)|数据如下|报价[:：]|报价明细)/.test(question);
+    const hasPhoto = images.some(img => !img.documentImage && !img.stickerLabel);
+    let recent = this.recentPhotos.get(key);
+    if (hasPhoto) {
+      const originals = images.filter(img => !img.documentImage && !img.stickerLabel).slice(-MAX_RECENT_PHOTOS);
+      const resolved = new Map();
+      for (let i = 0; i < originals.length; i += 3) {
+        await Promise.all(originals.slice(i,i + 3).map(async img => {
+          resolved.set(img, await this.toDataUrl(img));
+        }));
+      }
+      images = images.map(img => resolved.has(img) ? {...img, resolvedPhoto:resolved.get(img)} : img);
+      const batch = originals.map(img => resolved.get(img));
+      const photos = [...(recent?.photos || []), ...batch].slice(-MAX_RECENT_PHOTOS);
+      recent = {photos, batchSize:batch.length, notes:question.slice(0,1200)};
+      this.recentPhotos.set(key, recent);
+    }
+    const readsText = /第\s*[零一二三四五六七八九十百\d]+\s*题|\bquestion\s*\d+|这道题|题干|选项|解题|读题|(?:为什么|为啥).{0,4}选\s*[A-D]|图.{0,4}(写的|写了|文字)/i.test(question) ||
+      (hasPhoto && /翻译|抄下来|提取文字/.test(question));
+    const ordinals = [...question.matchAll(/第\s*(\d+|[一二三四五六七八九十])\s*张/g)];
+    const refersToPhoto = ordinals.length > 0 || /(?:图(?:片)?|照片|截图)(?:里|中|上|内)|(?:刚才|刚刚|之前|前面|上面|上一张|那张|这张).{0,6}(?:图|照片)|刚发的图|(?:上一|前一|最后一|这几|这两)张/.test(question);
+    let visualEvidence = '';
+    if (recent && !dataDocTask && !asksSequence && (hasPhoto || !images.length) &&
+        (readsText || ordinals.length || (!hasPhoto && refersToPhoto))) {
+      this.pendingParts.clear(key);
+      const compareBatches = !hasPhoto && (ordinals.length || /(?:上一|前一|这几|这两|那几|那两)张|对比|比较/.test(question));
+      let photos = compareBatches ? recent.photos : recent.photos.slice(-recent.batchSize);
+      let firstNumber = 1;
+      if (ordinals.length === 1 && !/对比|比较|上一张|最后一张|前一张|这张|那张|到第|至第/.test(question)) {
+        const ordinal = ordinals[0][1];
+        firstNumber = /^\d+$/.test(ordinal) ? Number(ordinal) : '一二三四五六七八九十'.indexOf(ordinal) + 1;
+        photos = firstNumber >= 1 ? photos.slice(firstNumber - 1, firstNumber) : [];
+      }
+      if (!photos.length) visualEvidence = '最近保留的原图里没有这个序号，请核对张数';
+      else if (!photos.some(Boolean)) visualEvidence = '收到了图片，但原图读取失败，请再发一次';
+      else visualEvidence = await this.readPhotoQuestion(photos, question, hasPhoto ? '' : recent.notes, firstNumber);
+    }
     const pending = this.pendingParts.get(key);
     if (pending && !asksSequence && !dataDocTask) direct = await this.#continuePart(key, pending, imageDescription || '', images);
     const unresolved = [], identified = [];
-    const explicitPartAsk = /(这是什么零件|什么零件|什么配件|这是什么|这是啥|识别一下|看看这是什么|看一下这是什么)/.test(String(userText || ''));
-    const caption = direct || dataDocTask ? '' : await this.describeImages(images, { description:imageDescription,
+    const explicitPartAsk = /(这是什么零件|什么零件|什么配件|这是什么|这是啥|识别一下|看看这是什么|看一下这是什么)/.test(question);
+    const caption = visualEvidence ? '[对方发来的图片] ' + visualEvidence : direct || dataDocTask ? '' : await this.describeImages(images, { description:imageDescription,
       explicitPartAsk,
       onUncertain:item=>unresolved.push(item), onIdentified:i=>identified.push(i) });
     if (unresolved.length && !asksSequence) {
@@ -533,8 +602,10 @@ export class Brain {
 
     const toolCtx = {
       chatKey,
+      userText,
       qqFriend: meta?.qqFriend === true,
       peerName: meta?.peerName || '',
+      senderId: meta?.senderId,
       images: [],
       voices: [],
       songs: [],
