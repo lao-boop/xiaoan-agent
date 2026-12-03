@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { DATA_DIR } from './config.js';
-import { buildIndex, tokenize, vectorScores } from './memory-index.js';
+import { recalledExcerpts } from './memory-excerpts.js';
+import { preferenceEvidence } from './preference-memory.js';
+import { eventQueries, reserveEventHits } from './event-comparison.js';
+import { buildEnglishIndex, buildIndex, englishScores, tokenize, vectorScores } from './memory-index.js';
 
 const SESSION_DIR = path.join(DATA_DIR, 'sessions');
 const vecCache = new WeakMap();
@@ -43,6 +46,39 @@ function cosineSim(a, b) {
     if (w) dot += v * w;
   }
   return dot / Math.sqrt(na * nb);
+}
+
+function scoreHistory(index, turns, query, tokens) {
+  const vecs = vectorScores(index, query);
+  // 只在少量旧消息里出现的查询词比寒暄和通用问法更能定位话题。
+  const rareTerms = [...new Set(tokenize(query))].filter(term =>
+    index.idf.get(term) > 1 + Math.log(50));
+  const scored = [];
+  const qVec = bigrams(query);
+  for (let i = 0; i < turns.length; i++) {
+    const t = turns[i];
+    if (!t?.content) continue;
+    let score = 0;
+    for (const k of tokens) if (t.content.includes(k)) score += k.length >= 3 ? 2 : 1;
+    score += cosineSim(qVec, bigrams(t.content)) * 4;
+    const v = vecs[i] || 0;
+    score += v * 8;
+    if (rareTerms.some(term => index.vectors[i].has(term))) score += 1;
+    if (score >= 0.8 || v >= 0.12) scored.push({ score, turn: t, i });
+  }
+  // 兜底：关键词一个没命中时，也按向量相似度取前 3 条，避免“完全想不起来”
+  if (scored.length < 3) {
+    const top = vecs
+      .map((v, i) => ({ v, i }))
+      .filter((x) => x.v > 0.06 && String(turns[x.i]?.content || '').length >= 10)
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 3);
+    for (const { i, v } of top) {
+      const turn = turns[i];
+      if (turn && !scored.some((s) => s.turn === turn)) scored.push({ score: v * 8, turn, i });
+    }
+  }
+  return scored;
 }
 
 export class Memory {
@@ -129,43 +165,29 @@ export class Memory {
         .filter((t) => t.length >= 2)
         .slice(0, 12);
       if (tokens.length || /[\u4e00-\u9fa5]/.test(query)) {
-        // 只索引直接上下文之前的消息。
-        let vecIndex = vecCache.get(session);
+        let cached = vecCache.get(session);
         const lastIndexed = session.turns[cutoff - 1];
-        if (!vecIndex || vecIndex.cutoff !== cutoff || vecIndex.lastIndexed !== lastIndexed) {
-          vecIndex = { cutoff, lastIndexed, data: buildIndex(session.turns.slice(0, cutoff)) };
-          vecCache.set(session, vecIndex);
+        if (!cached || cached.cutoff !== cutoff || cached.lastIndexed !== lastIndexed) {
+          cached = {cutoff, lastIndexed, turns:session.turns.slice(0, cutoff)};
+          vecCache.set(session, cached);
         }
-        const vecs = vectorScores(vecIndex.data, query);
-        // 只在少量旧消息里出现的查询词比寒暄和通用问法更能定位话题。
-        const rareTerms = [...new Set(tokenize(query))].filter(term =>
-          vecIndex.data.idf.get(term) > 1 + Math.log(50));
-        const scored = [];
-        const qVec = bigrams(query);
-        for (let i = 0; i < cutoff; i++) {
-          const t = session.turns[i];
-          if (!t?.content) continue;
-          let score = 0;
-          for (const k of tokens) if (t.content.includes(k)) score += k.length >= 3 ? 2 : 1;
-          score += cosineSim(qVec, bigrams(t.content)) * 4;
-          const v = vecs[i] || 0;
-          score += v * 8;
-          if (rareTerms.some(term => vecIndex.data.vectors[i].has(term))) score += 1;
-          if (score >= 0.8 || v >= 0.12) scored.push({ score, turn: t, i });
-        }
-        // 兜底：关键词一个没命中时，也按向量相似度取前 3 条，避免“完全想不起来”
-        if (scored.length < 3) {
-          const top = vecs
-            .map((v, i) => ({ v, i }))
-            .filter((x) => x.v > 0.06 && String(session.turns[x.i]?.content || '').length >= 10)
-            .sort((a, b) => b.v - a.v)
-            .slice(0, 3);
-          for (const { i, v } of top) {
-            const turn = session.turns[i];
-            if (turn && !scored.some((s) => s.turn === turn)) scored.push({ score: v * 8, turn, i });
-          }
+        let scored, idf;
+        if (/[a-z]{2}/i.test(query) && !/[\u4e00-\u9fff]/.test(query)) {
+          cached.english ??= buildEnglishIndex(cached.turns);
+          idf = cached.english.idf;
+          scored = englishScores(cached.english,cached.turns,query)
+            .map((score,i) => ({score,turn:cached.turns[i],i}))
+            .filter(candidate => candidate.score > 0);
+        } else {
+          cached.standard ??= buildIndex(cached.turns);
+          idf = cached.standard.idf;
+          scored = scoreHistory(cached.standard,cached.turns,query,tokens);
         }
         scored.sort((a, b) => b.score - a.score || (b.turn.ts || 0) - (a.turn.ts || 0));
+        if (cached.english && !/[\u4e00-\u9fff]/.test(query)) {
+          scored = reserveEventHits(scored,eventQueries(query),
+            facet=>englishScores(cached.english,cached.turns,facet),this.cfg.recallLimit || 6);
+        }
         const seen = new Set();
         const selected = scored.filter(({turn}) => {
           const signature = turn.role + '\n' + turn.content;
@@ -173,11 +195,11 @@ export class Memory {
           seen.add(signature);
           return true;
         }).slice(0, this.cfg.recallLimit || 6);
-        result.recalled = selected.sort((a,b) => a.i - b.i).map((s) => ({
-          role: s.turn.role,
-          content: String(s.turn.content).slice(0, 120),
-        }));
+        result.recalled = recalledExcerpts(selected, query, idf);
       }
+    }
+    if (query && this.cfg.retrieval !== false) {
+      result.preferenceEvidence = preferenceEvidence(session.turns,query);
     }
     return result;
   }

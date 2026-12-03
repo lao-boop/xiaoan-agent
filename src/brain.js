@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PERSONA_PATH, readPersona } from './config.js';
 import { formatGlobal } from './global.js';
+import { conversationClock, datedMemory } from './memory-calendar.js';
+import { preferencePrompt } from './preference-memory.js';
 import { findPartReferences } from './parts-gallery.js';
 import { choosePartQuestion, clarificationFormat, evidencePrompt, explainedRearLamp, galleryChoice, identificationFormat, insufficient, isAirFilterHint, linkedToOriginal, namingOnly, partCaption, PendingParts, readDecision, rearCenter, repairTargetFormat, requestDetail, reviewFamily, specificQuestion, supplementFormat, supportedReview, uncertainDecision } from './part-clarification.js';
 
@@ -43,8 +45,7 @@ export class Brain {
     return this.personaCache || '你是「小安」，一只住在海边的鲸鱼少女。在 QQ 上聊天，说短句、口语，别像客服。';
   }
 
-  buildSystem({ chat, meta, ctxText }) {
-    const now = new Date();
+  buildSystem({ chat, meta, ctxText, now = conversationClock(meta?.referenceTime) }) {
     const week = '日一二三四五六'[now.getDay()];
     const timeText = `${now.toLocaleString('zh-CN', { hour12: false })} 星期${week}`;
     let selfBlock = '';
@@ -504,19 +505,29 @@ export class Brain {
     if (direct && !caption && images.length) userContent += '\n[用户补发了照片]';
     if (!userContent) userContent = '（对方只发了一个表情/图片，没有文字）';
 
+    const now = conversationClock(meta?.referenceTime);
+    const dated = datedMemory(userContent, now, ctx, this.memory.get?.(chatKey)?.turns);
     const memoryBlock = [
+      dated.guide,
+      preferencePrompt(ctx.preferenceEvidence),
       ctx.summary ? `【之前聊过的】\n${ctx.summary}` : '',
       ctx.notes.length ? `【你记得的事】\n${ctx.notes.map((n) => `- ${n}`).join('\n')}` : '',
-      ctx.recalled?.length
-        ? `【相关的旧对话，按时间从早到晚排列】同一件事如果后来有明确更正，回答当前安排时以最后一次明确更正为准。\n${ctx.recalled.map((r) => `${r.role === 'user' ? '对方' : '你'}：${r.content}`).join('\n')}`
+      dated.recalled?.length
+        ? [
+          '【相关的旧对话，按时间从早到晚排列】以下是历史记录片段。',
+          '被问到过去的事时，结合这些片段和最近对话回答。区分对方实际做过的事、打算做的事和你给过的建议。',
+          '询问总数或清单时，先合并不同记录中的相关事实，重复提及的同一件事只计一次。资料不全时，给出能确认的部分，说明缺哪一项。',
+          '询问当前安排时采用最后一次明确更正；询问当时的情况时采用那个时间点的记录。给建议时考虑对方已表达且与当前问题相关的偏好。',
+          ...dated.recalled.map((r) => `${r.role === 'user' ? '对方' : '你'}：${r.content}`),
+        ].join('\n')
         : '',
     ]
       .filter(Boolean)
       .join('\n\n');
 
     const messages = [
-      { role: 'system', content: this.buildSystem({ chat: chatKey, meta, ctxText: memoryBlock }) },
-      ...ctx.turns,
+      { role: 'system', content: this.buildSystem({ chat: chatKey, meta, ctxText: memoryBlock, now }) },
+      ...dated.turns,
       { role: 'user', content: userContent },
     ];
 
