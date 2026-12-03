@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
   "dataset": "agent-test-data",
-  "version": "2026.12.02",
-  "generated_at": "2026-12-02T12:21:04.953870+00:00",
+  "version": "2026.12.03",
+  "generated_at": "2026-12-03T03:14:29.798432+00:00",
   "sources": {
     "huggingface": {
       "repo": "Lao0118/agent-test-data",
       "repo_type": "dataset",
-      "revision": "8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f",
+      "revision": "c4bc98e8807b42b23ba439cb36fb6d091afe91dd",
       "url": "https://huggingface.co/datasets/Lao0118/agent-test-data",
-      "resolved_revision": "8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f",
-      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f"
+      "resolved_revision": "c4bc98e8807b42b23ba439cb36fb6d091afe91dd",
+      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/c4bc98e8807b42b23ba439cb36fb6d091afe91dd"
     }
   },
   "stats": {
-    "files": 47842,
-    "bytes": 17088841422
+    "files": 47846,
+    "bytes": 17089137752
   },
   "files": [
     {
       "path": "Agent上下文容量测试数据与说明/Agent上下文容量测试报告.docx",
-      "bytes": 41668,
-      "sha256": "2a8fd6ec6246d3f7caf4ffe851037f855513eeab2aa679a49781ebe006276a9c",
+      "bytes": 43732,
+      "sha256": "d88687c8e3427824d593cfc8efe50c17d68be2d3f84fddcb2af93a61651ad376",
       "category": "Agent上下文容量测试数据与说明"
     },
     {
@@ -34,6 +34,30 @@
       "path": "Agent上下文容量测试数据与说明/测试数据/5000与20000条专项逐题评分.jsonl",
       "bytes": 989600,
       "sha256": "7151acd44e4b718a408d40f9b9804c326d9de90cb1c2f06aaa6f4b22beb01e37",
+      "category": "Agent上下文容量测试数据与说明"
+    },
+    {
+      "path": "Agent上下文容量测试数据与说明/测试数据/LongMemEval-S全量500题汇总.json",
+      "bytes": 2732,
+      "sha256": "25e6df606b1f7d4746f368fb475204975b6b02ab31f3d046d6bc50cc38aa34bd",
+      "category": "Agent上下文容量测试数据与说明"
+    },
+    {
+      "path": "Agent上下文容量测试数据与说明/测试数据/LongMemEval-S全量500题逐题评分.jsonl",
+      "bytes": 250215,
+      "sha256": "b2900eae31fb3d6d064b3bcf3b83e25dca12cb7434f5086bf874cc9b65becbec",
+      "category": "Agent上下文容量测试数据与说明"
+    },
+    {
+      "path": "Agent上下文容量测试数据与说明/测试数据/LongMemEval-S用户偏好30题汇总.json",
+      "bytes": 581,
+      "sha256": "e11dd8905a0bc50f78f5e677e6d3d7fd728379ad6a2439e96aa1141d52e4de22",
+      "category": "Agent上下文容量测试数据与说明"
+    },
+    {
+      "path": "Agent上下文容量测试数据与说明/测试数据/LongMemEval-S用户偏好30题逐题对照.jsonl",
+      "bytes": 40738,
+      "sha256": "8e2930fe8f8d3c2196d6dfa5e94fac8e4e09d2b2f30ac17c361a3be93ff59ebc",
       "category": "Agent上下文容量测试数据与说明"
     },
     {

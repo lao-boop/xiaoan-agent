@@ -1,6 +1,6 @@
 # Agent 测试数据精简包
 
-完整测试数据目录共 **47,842 个文件 / 15.9 GB**，不适合直接放入 GitHub。
+完整测试数据目录共 **47,846 个文件 / 15.9 GB**，不适合直接放入 GitHub。
 
 这里采用“**指针 + 清单 + 脚本**”的结构：
 
@@ -62,7 +62,7 @@ hf upload Lao0118/agent-test-data "C:\Users\潘旭忠\Desktop\Agent测试总库"
 当前钉死的 revision：
 
 ```text
-8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f
+c4bc98e8807b42b23ba439cb36fb6d091afe91dd
 ```
 
 ### 2. 下载并校验
@@ -94,7 +94,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
 {
   "schema_version": 1,
   "dataset": "agent-test-data",
-  "version": "2026.11.26",
+  "version": "2026.12.03",
   "sources": {
     "huggingface": {
       "repo": "Lao0118/agent-test-data",
@@ -102,7 +102,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
       "revision": "<commit-sha>"
     }
   },
-  "stats": { "files": 47842, "bytes": 17088841422 },
+  "stats": { "files": 47846, "bytes": 17089137752 },
   "files": [
     {
       "path": "Agent拟人化功能测试数据与说明/...",
@@ -121,6 +121,7 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
 | 拟人化 | 15 人五维评分，均分 8.80/10（见 human_likeness_15.csv） |
 | 传话 | 老板→员工 156/160，老板→群聊 156/160；定时 50/50；附件基础 100/100 |
 | 上下文容量 | 5k/10k/20k 各 1,000 题；reviewed 2,889/3,000 = 96.3% |
+| 长期对话记忆 | 全量自动判对 **328/500（65.6%）**。全部 30 道用户偏好原题复测由 11 题提高到 14 题，7 题由错转对、4 题由对转错。[六类成绩](summaries/context_capacity.json) · [全量逐题评分](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE/LongMemEval-S%E5%85%A8%E9%87%8F500%E9%A2%98%E9%80%90%E9%A2%98%E8%AF%84%E5%88%86.jsonl) · [偏好逐题对照](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE/LongMemEval-S%E7%94%A8%E6%88%B7%E5%81%8F%E5%A5%BD30%E9%A2%98%E9%80%90%E9%A2%98%E5%AF%B9%E7%85%A7.jsonl) · [Word 报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx) |
 | 语音识别 | 500 条综合：句 83.2% / 字 97.5%；业务 200 条：句 91.5% / 字 99.45% |
 | 银行客服口语 · 2026 年 12 月 | 14 类请求共 100 条，按业务语义通过 **96/100**，1 条明确错误，3 条待核听，0 条触发追问。[Word 报告](https://huggingface.co/datasets/Lao0118/agent-test-data/blob/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Word/%E5%B0%8F%E5%AE%89%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx) · [逐句记录和录音](https://huggingface.co/datasets/Lao0118/agent-test-data/tree/8bdc7a7de58fa76fbe156ea56b55cc47e6dfe34f/Agent%E5%A4%9A%E6%A8%A1%E6%80%81%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E8%AF%AD%E9%9F%B3%E8%AF%86%E5%88%AB%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E9%93%B6%E8%A1%8C%E5%AE%A2%E6%9C%8D%E8%AF%AD%E4%B9%89%E5%A4%8D%E6%B5%8B100%E6%9D%A1) |
 | 文档识别 | PPT 2,000 页 1,950/2,000 = 97.5%；Word/Excel 达到 95% 目标 |
@@ -133,6 +134,6 @@ python scripts/verify_data.py --manifest manifest.json --data data/raw
 ## 注意
 
 - 这是**测试归档摘要**，不是线上 SLA，也不代表真实业务场景的稳定准确率。
-- 当前 Hugging Face 数据集公开可读。此次新增内容为配件目录图的识别结果、模拟追问和评分记录。
+- 当前 Hugging Face 数据集公开可读。本次上下文评测归档包含 LongMemEval-S 的自动评分、用户偏好同题对照和完整报告。
 - 如果 HF 仓库是 private，下载会使用 `hf auth login` 保存的 token；也可以设置 `HF_TOKEN`。不要把 token 写进仓库。
 - 公开前必须脱敏：客户姓名、手机号、车牌、VIN、聊天记录。

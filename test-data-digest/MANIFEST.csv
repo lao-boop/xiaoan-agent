@@ -1,5 +1,5 @@
 ﻿path,bytes,ext,category
-Agent上下文容量测试数据与说明\Agent上下文容量测试报告.docx,41668,.docx,Agent上下文容量测试数据与说明
+Agent上下文容量测试数据与说明\Agent上下文容量测试报告.docx,43732,.docx,Agent上下文容量测试数据与说明
 Agent上下文容量测试数据与说明\测试数据\5000与20000条专项聊天历史.zip,29380968,.zip,Agent上下文容量测试数据与说明
 Agent上下文容量测试数据与说明\测试数据\5000与20000条专项逐题评分.jsonl,989600,.jsonl,Agent上下文容量测试数据与说明
 Agent上下文容量测试数据与说明\测试数据\answers.jsonl,31959,.jsonl,Agent上下文容量测试数据与说明
@@ -10,6 +10,10 @@ Agent上下文容量测试数据与说明\测试数据\逐题完整会话.zip,13
 Agent上下文容量测试数据与说明\测试脚本\mixed.mjs,11945,.mjs,Agent上下文容量测试数据与说明
 Agent上下文容量测试数据与说明\测试脚本\paired.mjs,2977,.mjs,Agent上下文容量测试数据与说明
 Agent上下文容量测试数据与说明\测试脚本\run.mjs,3088,.mjs,Agent上下文容量测试数据与说明
+Agent上下文容量测试数据与说明\测试数据\LongMemEval-S全量500题汇总.json,2732,.json,Agent上下文容量测试数据与说明
+Agent上下文容量测试数据与说明\测试数据\LongMemEval-S全量500题逐题评分.jsonl,250215,.jsonl,Agent上下文容量测试数据与说明
+Agent上下文容量测试数据与说明\测试数据\LongMemEval-S用户偏好30题汇总.json,581,.json,Agent上下文容量测试数据与说明
+Agent上下文容量测试数据与说明\测试数据\LongMemEval-S用户偏好30题逐题对照.jsonl,40738,.jsonl,Agent上下文容量测试数据与说明
 Agent传话功能测试数据与说明\01 基础传话\baseline.json,151545,.json,Agent传话功能测试数据与说明
 Agent传话功能测试数据与说明\01 基础传话\employee-boss-100.html,27391,.html,Agent传话功能测试数据与说明
 Agent传话功能测试数据与说明\01 基础传话\employee-boss-100.json,92700,.json,Agent传话功能测试数据与说明

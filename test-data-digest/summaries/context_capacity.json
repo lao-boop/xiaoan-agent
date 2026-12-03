@@ -32,5 +32,67 @@
   },
   "notes": [
     "1,000 questions per length; reviewed = human/strong-model review."
-  ]
+  ],
+  "longmemeval_s": {
+    "split": "longmemeval_s_cleaned",
+    "answer_model": "deepseek-v4-pro",
+    "judge_model": "deepseek-flash",
+    "grading": "按 LongMemEval 评分提示词自动判分",
+    "full_run": {
+      "tested": 500,
+      "correct": 328,
+      "accuracy": 0.656,
+      "by_question_type": {
+        "single-session-user": {
+          "tested": 70,
+          "correct": 62,
+          "accuracy": 0.885714
+        },
+        "single-session-assistant": {
+          "tested": 56,
+          "correct": 55,
+          "accuracy": 0.982143
+        },
+        "single-session-preference": {
+          "tested": 30,
+          "correct": 11,
+          "accuracy": 0.366667
+        },
+        "multi-session": {
+          "tested": 133,
+          "correct": 77,
+          "accuracy": 0.578947
+        },
+        "knowledge-update": {
+          "tested": 78,
+          "correct": 61,
+          "accuracy": 0.782051
+        },
+        "temporal-reasoning": {
+          "tested": 133,
+          "correct": 62,
+          "accuracy": 0.466165
+        }
+      },
+      "per_question": "https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE/LongMemEval-S%E5%85%A8%E9%87%8F500%E9%A2%98%E9%80%90%E9%A2%98%E8%AF%84%E5%88%86.jsonl"
+    },
+    "preference_retest": {
+      "date": "2026-12-03",
+      "question_type": "single-session-preference",
+      "tested": 30,
+      "before_correct": 11,
+      "after_correct": 14,
+      "before_accuracy": 0.366667,
+      "after_accuracy": 0.466667,
+      "transitions": {
+        "gained": 7,
+        "lost": 4,
+        "kept_correct": 7,
+        "kept_wrong": 12
+      },
+      "per_question": "https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE/LongMemEval-S%E7%94%A8%E6%88%B7%E5%81%8F%E5%A5%BD30%E9%A2%98%E9%80%90%E9%A2%98%E5%AF%B9%E7%85%A7.jsonl",
+      "note": "对照全量测试中的同一批偏好题。复测单独计分。"
+    },
+    "report": "https://huggingface.co/datasets/Lao0118/agent-test-data/blob/c4bc98e8807b42b23ba439cb36fb6d091afe91dd/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%AF%B4%E6%98%8E/Agent%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AE%B9%E9%87%8F%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.docx"
+  }
 }
