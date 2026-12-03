@@ -2,20 +2,20 @@
   "schema_version": 1,
   "dataset": "agent-test-data",
   "version": "2026.12.03",
-  "generated_at": "2026-12-03T03:14:29.798432+00:00",
+  "generated_at": "2026-12-03T03:19:53.800453+00:00",
   "sources": {
     "huggingface": {
       "repo": "Lao0118/agent-test-data",
       "repo_type": "dataset",
-      "revision": "c4bc98e8807b42b23ba439cb36fb6d091afe91dd",
+      "revision": "549c00daa2c140e7a6337aada87bc93d075c7e88",
       "url": "https://huggingface.co/datasets/Lao0118/agent-test-data",
-      "resolved_revision": "c4bc98e8807b42b23ba439cb36fb6d091afe91dd",
-      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/c4bc98e8807b42b23ba439cb36fb6d091afe91dd"
+      "resolved_revision": "549c00daa2c140e7a6337aada87bc93d075c7e88",
+      "commit_url": "https://huggingface.co/datasets/Lao0118/agent-test-data/commit/549c00daa2c140e7a6337aada87bc93d075c7e88"
     }
   },
   "stats": {
-    "files": 47846,
-    "bytes": 17089137752
+    "files": 47850,
+    "bytes": 17089470269
   },
   "files": [
     {
@@ -694,6 +694,30 @@
       "path": "Agent传话功能测试数据与说明/06 测试脚本/timing.mjs",
       "bytes": 1701,
       "sha256": "cb4aca4633ce20e8cbac65ec695f48d306ea95bbb0acf9c5cbdb0e7ed4b6e370",
+      "category": "Agent传话功能测试数据与说明"
+    },
+    {
+      "path": "Agent传话功能测试数据与说明/07 QQ署名传话/465条收件与判定.jsonl",
+      "bytes": 159967,
+      "sha256": "9bc5c5ee108954b49430b5a0b3733b5dd14de82aac9bc611cc434ddd167a89ce",
+      "category": "Agent传话功能测试数据与说明"
+    },
+    {
+      "path": "Agent传话功能测试数据与说明/07 QQ署名传话/465条模拟题本.jsonl",
+      "bytes": 166948,
+      "sha256": "5f7f258e7f440a05e18463f734b6bdddc5cc45fe3123f3d70a4b38a9e9a38794",
+      "category": "Agent传话功能测试数据与说明"
+    },
+    {
+      "path": "Agent传话功能测试数据与说明/07 QQ署名传话/QQ署名传话复测报告.html",
+      "bytes": 3642,
+      "sha256": "45c979a99d595b74fbcb6a43619bc395678779d721fa512aabd3256608f945aa",
+      "category": "Agent传话功能测试数据与说明"
+    },
+    {
+      "path": "Agent传话功能测试数据与说明/07 QQ署名传话/分批与分方向统计.json",
+      "bytes": 1960,
+      "sha256": "9c9d051fadc8352d344c18da40285f49a4b29f2d802d9d78544d2669abcd1136",
       "category": "Agent传话功能测试数据与说明"
     },
     {

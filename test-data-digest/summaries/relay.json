@@ -66,5 +66,52 @@
   },
   "notes": [
     "Counts are from the published test summary; not a field guarantee."
-  ]
+  ],
+  "qq_signed_messages_20261203": {
+    "environment": "本地模拟 QQ 私聊和群收件箱，实际加载 QQ 机器人处理入口。",
+    "dataset_revision": "549c00daa2c140e7a6337aada87bc93d075c7e88",
+    "replay": {
+      "total": 165,
+      "correct_recipient_once": 165,
+      "correct_signature": 165,
+      "body_without_omission": 165,
+      "passed": 165
+    },
+    "fresh": {
+      "total": 300,
+      "correct_recipient_once": 285,
+      "correct_signature": 285,
+      "body_without_omission": 285,
+      "passed": 283,
+      "by_direction": {
+        "boss_friend": {
+          "passed": 93,
+          "total": 100,
+          "correct_recipient_once": 93,
+          "correct_signature": 93,
+          "body_without_omission": 93
+        },
+        "boss_group": {
+          "passed": 92,
+          "total": 100,
+          "correct_recipient_once": 94,
+          "correct_signature": 94,
+          "body_without_omission": 94
+        },
+        "employee_boss": {
+          "passed": 98,
+          "total": 100,
+          "correct_recipient_once": 98,
+          "correct_signature": 98,
+          "body_without_omission": 98
+        }
+      }
+    },
+    "evidence": {
+      "cases": "Agent传话功能测试数据与说明/07 QQ署名传话/465条模拟题本.jsonl",
+      "inbox_scores": "Agent传话功能测试数据与说明/07 QQ署名传话/465条收件与判定.jsonl",
+      "summary": "Agent传话功能测试数据与说明/07 QQ署名传话/分批与分方向统计.json",
+      "report": "Agent传话功能测试数据与说明/07 QQ署名传话/QQ署名传话复测报告.html"
+    }
+  }
 }
