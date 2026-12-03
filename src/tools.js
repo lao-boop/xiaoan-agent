@@ -1,3 +1,4 @@
+import { attributedRelay, relaySenderName } from './relay-attribution.js';
 import { toImagePrompt } from './image-prompt.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import { webSearch } from './websearch.js';
 import { lookupPart } from './parts.js';
 import { listDocs, markSummarized, latestDoc } from './doc-inbox.js';
 import { addGlobalFact, isOwner, loadGlobal } from './global.js';
-import { addRelay, canRelay, findContact, markDelivered, peekPending } from './relay.js';
+import { addRelay, canRelay, findContact, markDelivered, peekPending, qqRelayBody } from './relay.js';
 import { cleanRelayContent, parseWhen } from './wecom-relay.js';
 import { addReminder, listReminders, cancelLatest } from './reminders.js';
 import { formatMediaList, searchMedia } from './media-log.js';
@@ -367,7 +368,7 @@ const SPECS = {
     function: {
       name: 'relay_message',
       description:
-        '帮对方给主人带一句话（只有主人白名单里的好友能用）。对方说“帮我告诉主人…”“帮我转告你主人…”时用。',
+        '向机器人主人转达原话。QQ 好友在私聊中可以使用，收件人固定为主人。对方指定其他收件人时不要调用。',
       parameters: {
         type: 'object',
         properties: {
@@ -885,15 +886,16 @@ export function createTools({ cfg, llm, imageGen, tts, songGen, qzone, office, o
           const m = /^private:(\d+)$/.exec(ctx.chatKey || '');
           const uin = m?.[1];
           if (!uin) return '群聊里不能传话，私聊找我才行。';
-          if (!canRelay(uin, cfg)) return '主人没给我这个权限，不能帮你传话。';
+          if (!canRelay(uin, cfg, ctx.qqFriend)) return '当前账号没有给老板传话的权限。';
           try {
-            const item = addRelay({ uin, name: ctx.peerName || '', text: args.text }, cfg);
+            const item = addRelay({ uin, name: ctx.peerName || '', text: args.text }, cfg, ctx.qqFriend);
             let pushed = false;
             if (relayNotify) {
               try {
                 pushed = await relayNotify(item);
               } catch (err) {
                 logger?.warn?.(`立即转告失败：${err.message}`);
+                if (err.code === 'QQ_RECEIPT_UNKNOWN') return 'QQ 未确认送达。这条消息已暂停自动重发，以免重复投递。';
               }
             }
             if (pushed) {
@@ -941,14 +943,14 @@ export function createTools({ cfg, llm, imageGen, tts, songGen, qzone, office, o
             return `还不认识「${args.to}」。让他在企微里对我说一句“我叫${args.to}”，我记住后就能转。`;
           }
           const m = /^private:(\d+)$/.exec(ctx.chatKey || '');
-          if (!isOwner(m?.[1], cfg)) return '只有主人能让我给别人带话。';
-          const text = cleanRelayContent(args.text).slice(0, 200);
-          if (!text) return '内容为空。';
+          if (!m || m[1] !== String(cfg.access?.ownerQQ || '')) return '只有主人能让我给别人带话。';
+          let text;
+          try { text = qqRelayBody(args.text, cfg); } catch (err) { return err.message; }
           const c = findContact(args.to);
           if (!c) return `没找到「${args.to}」，直接给我 QQ 号，或者让对方先跟我说句话。`;
           if (!friendNotify) return '发送通道没接好。';
-          const ownerName = loadGlobal()?.owner?.name || '主人';
-          await friendNotify(c.uin, `【传话】${ownerName} 让我跟你说：${text}`);
+          const ownerName = relaySenderName(m[1], ctx.peerName || loadGlobal()?.owner?.name, m[1]);
+          await friendNotify(c.uin, attributedRelay(ownerName, text));
           return `已经直接发给 ${c.name}（${c.uin}）了。回复里说一句“发过去了”就行。`;
         }
         case 'schedule_reminder': {

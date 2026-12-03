@@ -62,22 +62,29 @@ function save(data) {
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2), 'utf8');
 }
 
-/** 白名单里的人（外加主人自己）才能传话。 */
-export function canRelay(uin, cfg) {
+/** 显式名单优先；未设置名单时，以 OneBot 私聊事件的好友身份授权。 */
+export function canRelay(uin, cfg, qqFriend = false) {
   const id = String(uin || '');
-  if (!id) return false;
-  if (cfg?.relay?.enabled === false) return false;
-  const allow = (cfg?.relay?.allow || []).map(String);
   const owner = String(cfg?.access?.ownerQQ || '');
-  const admins = (cfg?.access?.adminQQ || []).map(String);
-  return allow.includes(id) || id === owner || admins.includes(id);
+  if (!id || !owner || cfg?.relay?.enabled === false) return false;
+  const allow = (cfg.relay?.allow || []).map(String).filter(Boolean);
+  if (allow.length) return id === owner || allow.includes(id) || (cfg.access?.adminQQ || []).map(String).includes(id);
+  return id === owner || qqFriend === true;
+}
+
+/** 保留收件正文；超出部署设定的长度时明确拒绝整条消息。 */
+export function qqRelayBody(text, cfg) {
+  const body = String(text || '').trim();
+  if (!body) throw new Error('内容为空');
+  const limit = cfg?.relay?.maxLen ?? 200;
+  if ([...body].length > limit) throw new Error(`正文超过传话工具的 ${limit} 字限制，尚未发送`);
+  return body;
 }
 
 /** 存一条待传话。 */
-export function addRelay({ uin, name, text }, cfg) {
-  const clean = String(text || '').trim().slice(0, cfg?.relay?.maxLen ?? 200);
-  if (!clean) throw new Error('内容为空');
-  if (!canRelay(uin, cfg)) throw new Error('不在传话白名单里');
+export function addRelay({ uin, name, text }, cfg, qqFriend = false) {
+  if (!canRelay(uin, cfg, qqFriend)) throw new Error('当前账号没有给老板传话的权限');
+  const clean = qqRelayBody(text, cfg);
 
   const data = load();
   const today = new Date().toISOString().slice(0, 10);
@@ -103,7 +110,16 @@ export function addRelay({ uin, name, text }, cfg) {
 /** 只读：未送达的传话（不改变状态）。 */
 export function peekPending() {
   const data = load();
-  return (data.pending || []).filter((m) => !m.delivered);
+  return (data.pending || []).filter((m) => !m.delivered && !m.unconfirmedAt);
+}
+
+/** 请求可能已经抵达 QQ 时保留记录，后续聊天不自动重发。 */
+export function markUnconfirmed(id) {
+  const data = load();
+  const item = (data.pending || []).find(m => m.id === id);
+  if (!item || item.delivered) return;
+  item.unconfirmedAt = new Date().toISOString();
+  save(data);
 }
 
 /** 标记这些 id 已送达。 */
@@ -112,7 +128,7 @@ export function markDelivered(ids) {
   if (!set.size) return;
   const data = load();
   for (const m of data.pending || []) {
-    if (set.has(m.id)) {
+    if (set.has(m.id) && !m.delivered) {
       m.delivered = true;
       m.deliveredAt = new Date().toISOString();
     }

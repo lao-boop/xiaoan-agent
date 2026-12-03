@@ -533,6 +533,7 @@ export class Brain {
 
     const toolCtx = {
       chatKey,
+      qqFriend: meta?.qqFriend === true,
       peerName: meta?.peerName || '',
       images: [],
       voices: [],

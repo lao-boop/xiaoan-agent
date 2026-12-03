@@ -443,10 +443,10 @@ export function listJobs() {
   return loadQueue().filter((j) => j.status === 'pending' || j.status === 'failed');
 }
 
-export function cancelLatest() {
+export function cancelLatest(matches = () => true) {
   const list = loadQueue();
   for (let i = list.length - 1; i >= 0; i--) {
-    if (list[i].status === 'pending') {
+    if (list[i].status === 'pending' && matches(list[i])) {
       list[i].status = 'cancelled';
       saveQueue(list);
       return list[i];

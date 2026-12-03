@@ -1,3 +1,6 @@
+import { relaySenderName, attributedRelay } from './relay-attribution.js';
+import { understandQQTextRelay } from './qq-text-relay.js';
+import { compoundRelayMode } from './qq-compound-control.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -6,7 +9,7 @@ import { Logger } from './logger.js';
 import { OneBot } from './onebot.js';
 import { LLM, sleep } from './llm.js';
 import { ImageGen } from './image.js';
-import { peekPending, markDelivered, upsertContact, listContacts, findContact, canRelay } from './relay.js';
+import { peekPending, markDelivered, markUnconfirmed, upsertContact, listContacts, findContact, canRelay } from './relay.js';
 import { isMessageDraft, composeMessageDraft } from './message-draft.js';
 import { forwardRecentFile } from './recent-file-forward.js';
 import { SemanticRelay } from './semantic-relay.js';
@@ -946,6 +949,28 @@ const qqKnownGroups = new Set(
   })(),
 );
 const qqWelcoming = new Set();
+let qqGroupSnapshot;
+let qqGroupListRequest;
+
+async function qqGroupDirectory(refresh = false) {
+  if (!refresh && qqGroupSnapshot && Date.now() - qqGroupSnapshot.at < 60000) return qqGroupSnapshot.groups;
+  if (!qqGroupListRequest) {
+    qqGroupListRequest = onebot.call('get_group_list', {}, 10000).then(res => {
+      const rows = res?.data ?? res;
+      if (!Array.isArray(rows)) throw new Error('群列表格式无效');
+      const groups = new Map();
+      for (const row of rows) {
+        const id = String(row.group_id ?? row.groupId ?? '');
+        if (!/^\d+$/.test(id)) continue;
+        const name = String(row.group_name || row.groupName || row.name || id).trim() || id;
+        groups.set(id, { kind: 'group', id, name, aliases: [] });
+      }
+      qqGroupSnapshot = { groups: [...groups.values()], at: Date.now() };
+      return qqGroupSnapshot.groups;
+    }).finally(() => { qqGroupListRequest = null; });
+  }
+  return qqGroupListRequest;
+}
 
 function rememberQQGroup(groupId) {
   const id = String(groupId || '').trim();
@@ -987,13 +1012,9 @@ function ensureQQGroupSeen(groupId) {
 
 async function syncQQGroupsOnReady() {
   try {
-    const res = await onebot.call('get_group_list', {}, 10000);
-    const list = res?.data ?? res ?? [];
-    if (!Array.isArray(list)) return;
+    const list = await qqGroupDirectory(true);
     const knownBefore = qqKnownGroups.size;
-    for (const g of list) {
-      const id = String(g.group_id || g.groupId || '').trim();
-      if (!id) continue;
+    for (const { id } of list) {
       // 第一次启动不批量欢迎所有群；等群里第一次说话时再自我介绍。
       if (knownBefore === 0) continue;
       const isNew = rememberQQGroup(id);
@@ -1808,13 +1829,28 @@ async function buildDailyDigest() {
   return `今天共 ${groups.length} 位同事发言、${docs.length} 份文档，详细内容我没整理出来。`;
 }
 
+const qqOwnerSends = new Map();
+
 async function notifyOwnerRelay(item) {
-  const ownerId = Number(cfg.access?.ownerQQ || cfg.access?.adminQQ?.[0] || 0);
+  const ownerId = Number(cfg.access?.ownerQQ || 0);
   if (!ownerId) return false;
+  if (qqOwnerSends.has(item.id)) return qqOwnerSends.get(item.id);
+  if (!peekPending().some(m => m.id === item.id)) return false;
   const text = `【传话】${item.name || item.from}（${item.from}）：${item.text}`;
-  await onebot.sendPrivate(ownerId, [{ type: 'text', data: { text } }]);
-  logger.info(`已把传话直接推给主人：${item.from}`);
-  return true;
+  const delivery = onebot.sendPrivate(ownerId, [{ type: 'text', data: { text } }]).then(result => {
+    verifyQQMessageReceipt(result);
+    markDelivered([item.id]);
+    logger.info(`已把传话直接推给主人：${item.from}`);
+    return true;
+  }).catch(err => {
+    if (err.code === 'QQ_RECEIPT_UNKNOWN' || /调用超时|连接已关闭|ECONNRESET|EPIPE/.test(err.message)) {
+      markUnconfirmed(item.id);
+      err.code = 'QQ_RECEIPT_UNKNOWN';
+    }
+    throw err;
+  }).finally(() => qqOwnerSends.delete(item.id));
+  qqOwnerSends.set(item.id, delivery);
+  return delivery;
 }
 
 /** 白名单里的好友：文件对所有人互转（除了发送者自己）。 */
@@ -1872,8 +1908,16 @@ async function forwardFileToPeers({ fromName, fromUin, filePath, fileName, size 
 
 /** 主人让带话时，立刻私聊发给指定好友。 */
 async function notifyFriend(uin, text) {
-  await onebot.sendPrivate(Number(uin), [{ type: 'text', data: { text } }]);
+  verifyQQMessageReceipt(await onebot.sendPrivate(Number(uin), [{ type: 'text', data: { text } }]));
   logger.info(`已给 ${uin} 发送传话`);
+}
+
+function verifyQQMessageReceipt(result) {
+  if (!/^-?\d+$/.test(String(result?.message_id ?? result?.messageId ?? ''))) {
+    const error = new Error('QQ 接口未返回消息编号，无法确认送达');
+    error.code = 'QQ_RECEIPT_UNKNOWN';
+    throw error;
+  }
 }
 
 function bossAliases() {
@@ -1910,6 +1954,61 @@ function resolveQQTarget(name) {
     return uin ? { uin, name: '主人' } : null;
   }
   return findContact(name);
+}
+
+async function handleQQTextRelay({ text, event, chat, isOwner }) {
+  const ownerId = String(cfg.access?.ownerQQ || '');
+  const contacts = listContacts();
+  const owner = contacts.find(c => String(c.uin) === ownerId);
+  const targets = [{ kind: 'friend', id: ownerId, name: owner?.name || '老板', aliases: bossAliases() }];
+  if (isOwner) {
+    for (const c of contacts) {
+      if (String(c.uin) !== ownerId) targets.push({ kind: 'friend', id: String(c.uin), name: c.name, aliases: [] });
+    }
+    try {
+      targets.push(...await qqGroupDirectory(/群|小组/.test(text)));
+    } catch (err) {
+      logger.warn(`QQ 传话读取群列表失败：${err.message}`);
+    }
+  }
+  const media = lastQQMedia.get(chat.key);
+  const intent = await understandQQTextRelay(text, {
+    targets, llm, now: new Date(), isOwner,
+    hasRecentMedia: Boolean(media && Date.now() - media.at < 10 * 60 * 1000),
+  });
+  if (!intent || intent.defer === 'chat') return intent?.defer || null;
+  if (intent.clarification) {
+    await sender.send(chat, { bubbles: [intent.clarification] });
+    return 'handled';
+  }
+  const selected = targets.find(t => t.kind === intent.target?.kind && t.id === String(intent.target?.id));
+  if (!selected || !String(intent.body || '').trim() || (!isOwner && (selected.kind !== 'friend' || selected.id !== ownerId))) {
+    await sender.send(chat, { bubbles: [isOwner ? '请明确收件人的名字或号码，以及要传的原话。' : '请告诉我要转给老板的原话。'] });
+    return 'handled';
+  }
+  const target = selected.kind === 'group'
+    ? { group: true, groupId: selected.id, name: selected.name }
+    : { uin: selected.id, name: selected.name };
+  const job = {
+    channel: 'qq', from: String(event.user_id), targets: [target], text: intent.body,
+    senderName: relaySenderName(event.user_id, event.sender?.card || event.sender?.nickname, ownerId),
+  };
+  if (intent.when) {
+    const dueAt = Number(intent.when.at);
+    if (!Number.isFinite(dueAt) || dueAt <= Date.now()) {
+      await sender.send(chat, { bubbles: ['请确认希望我什么时候发送这条消息。'] });
+      return 'handled';
+    }
+    const saved = addJob({ ...job, dueAt, label: intent.body });
+    const recorded = listJobs().some(j => j.id === saved.id);
+    await sender.send(chat, { bubbles: [recorded ? `好的，${fmtWhen(dueAt)} 发给 ${target.name}。` : '定时任务没有保存成功。'] });
+    return 'handled';
+  }
+  const result = await sendRelayJob(job);
+  await sender.send(chat, { bubbles: [result.ok
+    ? `已发给 ${target.name}。`
+    : `未确认送达 ${target.name}：${result.results[0]?.error || result.summary || '没有收到 QQ 回执'}。`] });
+  return 'handled';
 }
 
 function splitRelayClauses(text) {
@@ -1958,6 +2057,7 @@ function clauseWantsMedia(clause) {
 }
 
 async function executeRelayBatch({ chat, event, jobs }) {
+  const author = relaySenderName(event.user_id, event.sender?.card || event.sender?.nickname, cfg.access?.ownerQQ);
   const scheduled = jobs.filter((j) => j.when);
   const immediate = jobs.filter((j) => !j.when);
   const lines = [];
@@ -1965,6 +2065,7 @@ async function executeRelayBatch({ chat, event, jobs }) {
     addJob({
       channel: 'qq',
       from: String(event.user_id),
+      senderName: author,
       targets: job.targets,
       text: job.text,
       media: job.media || null,
@@ -1978,23 +2079,11 @@ async function executeRelayBatch({ chat, event, jobs }) {
   let failed = 0;
   const immediateLines = [];
   for (const job of immediate) {
-    for (const target of job.targets) {
-      try {
-        if (target.group) {
-          if (job.media?.type === 'image') await sendQQGroupImage(target.groupId, job.media.path, job.media.name);
-          else if (job.media?.type === 'file') await sendQQGroupFile(target.groupId, job.media.path, job.media.name);
-          if (job.text) await sendQQGroupText(target.groupId, job.text);
-        } else {
-          if (job.media?.type === 'image') await sendQQImage(target.uin, job.media.path, job.media.name);
-          else if (job.media?.type === 'file') await sendQQFile(target.uin, job.media.path, job.media.name);
-          if (job.text) await notifyFriend(target.uin, job.text);
-        }
-        ok++;
-        immediateLines.push(`${target.name}：成功`);
-      } catch (err) {
-        failed++;
-        immediateLines.push(`${target.name}：失败（${err.message}）`);
-      }
+    const result = await sendRelayJob({ ...job, channel: 'qq', from: String(event.user_id), senderName: author });
+    for (const entry of result.results) {
+      if (entry.ok) ok++;
+      else failed++;
+      immediateLines.push(entry.target.name + (entry.ok ? '：成功' : '：失败（' + entry.error + '）'));
     }
   }
 
@@ -2033,6 +2122,25 @@ async function handleCompoundRelay({ chat, event, text, isOwner }) {
   }
   if (!parsed.length && !groupParsed.length) return false;
   if (parsed.length + groupParsed.length < 2) return false;
+
+  const recipients = [...parsed.flatMap(({cmd}) => cmd.names), ...groupParsed.map(({gp}) => gp.name)];
+  const mode = await compoundRelayMode(text, recipients, llm);
+  if (mode !== 'send') {
+    let reply = mode === 'ask'
+      ? '这几条是要直接转发，还是只给你看草稿？'
+      : '好的，这几条先不发。';
+    if (mode === 'draft' && isOwner) {
+      try {
+        if (!cfg.llm.apiKey) throw new Error('未配置写稿模型');
+        reply = '草稿：\n' + await composeMessageDraft(text, llm);
+      } catch (err) {
+        logger.warn(`QQ 多条传话草稿生成失败：${err.message}`);
+        reply = '这几条还没有发送，暂时没能生成完整草稿。';
+      }
+    }
+    await sender.send(chat, {bubbles:[reply]});
+    return true;
+  }
 
   const timeNow = new Date();
   const leadingTime = clauses
@@ -2089,6 +2197,10 @@ async function handleCompoundRelay({ chat, event, text, isOwner }) {
     });
   }
 
+  if (!isOwner && (missing.length || unsupported.length)) {
+    await sender.send(chat, { bubbles: ['好友只能给老板传话。'] });
+    return true;
+  }
   if (!jobs.length) return false;
 
   const media = lastQQMedia.get(chat.key);
@@ -2168,7 +2280,7 @@ async function sendQQImage(uin, source, name) {
 }
 
 async function sendQQGroupText(groupId, text) {
-  await onebot.sendGroup(Number(groupId), [{ type: 'text', data: { text } }]);
+  verifyQQMessageReceipt(await onebot.sendGroup(Number(groupId), [{ type: 'text', data: { text } }]));
 }
 
 async function sendQQGroupFile(groupId, file, name) {
@@ -2197,6 +2309,14 @@ async function sendQQGroupImage(groupId, source, name) {
 
 /** 执行一条定时/群发传话任务。 */
 async function sendRelayJob(job) {
+  if (job.channel === 'qq' && String(job.from) !== String(cfg.access.ownerQQ) &&
+      (!cfg.access.ownerQQ || cfg.relay?.enabled === false ||
+       job.targets?.some(target => target.group || String(target.uin) !== String(cfg.access.ownerQQ)))) {
+    return { ok: false, results: [], summary: 'QQ 好友只能给老板传话。' };
+  }
+  const text = job.channel === 'qq' ? attributedRelay(
+    job.senderName || relaySenderName(job.from, '', cfg.access?.ownerQQ), job.text,
+  ) : job.text;
   const results = [];
   for (const target of job.targets || []) {
     try {
@@ -2215,13 +2335,13 @@ async function sendRelayJob(job) {
           if (job.media.type === 'image') await sendQQGroupImage(target.groupId, job.media.path, job.media.name);
           else await sendQQGroupFile(target.groupId, job.media.path, job.media.name);
         }
-        if (job.text) await sendQQGroupText(target.groupId, job.text);
+        if (text) await sendQQGroupText(target.groupId, text);
       } else {
         if (job.media) {
           if (job.media.type === 'image') await sendQQImage(target.uin, job.media.path, job.media.name);
           else await sendQQFile(target.uin, job.media.path, job.media.name);
         }
-        if (job.text) await notifyFriend(target.uin, job.text);
+        if (text) await notifyFriend(target.uin, text);
       }
       results.push({ target, ok: true });
     } catch (err) {
@@ -2301,6 +2421,7 @@ async function onMessage(event) {
   const { text, images, files, audios, videos, stickerCount, mentioned, quoteId } = extractMessage(event);
   const chat = chatOf(event);
   const isPrivate = event.message_type === 'private';
+  const qqFriend = isPrivate && event.sub_type === 'friend';
   const senderName = event.sender?.card || event.sender?.nickname || '';
   const knownContact = isPrivate ? findContact(event.user_id) : null;
   if (senderName) upsertContact(event.user_id, senderName);
@@ -2420,16 +2541,25 @@ async function onMessage(event) {
 
   // 明确说“传给 / 转给 / 发给 某人”：有刚收到的文件就直接转，不经过模型
   // QQ 传话：L2 多收件人 / L3 定时
+  let qqRelayChatOnly = false;
   if (isPrivate && !String(text || '').trim().startsWith('/')) {
     const ownerQQ = String(cfg.access?.ownerQQ || '');
     const isOwner = String(event.user_id) === ownerQQ;
-    if (isOwner || canRelay(String(event.user_id), cfg)) {
+    if (isOwner || canRelay(event.user_id, cfg, qqFriend)) {
       if (await handleCompoundRelay({ chat, event, text, isOwner })) return;
+      if (text && !images.length && !files.length && !audios.length && !videos.length && !quoteId && !stickerCount) {
+        const disposition = await handleQQTextRelay({ text, event, chat, isOwner });
+        if (disposition === 'handled') return;
+        qqRelayChatOnly = disposition === 'chat';
+      }
       const cmd =
-        parseRelayCommand(text, { isBoss: isOwner, known: qqKnownNames(), now: new Date() }) ||
-        parseRelayToCommand(text, { now: new Date() });
+        !qqRelayChatOnly && (
+          parseRelayCommand(text, { isBoss: isOwner, known: qqKnownNames(), now: new Date() }) ||
+          parseRelayToCommand(text, { now: new Date() })
+        );
+      const accessibleJob = (job) => job.channel === 'qq' && (isOwner || String(job.from) === String(event.user_id));
       if (!/提醒/.test(text) && cmd?.action === 'cancel') {
-        const job = cancelLatest();
+        const job = cancelLatest(accessibleJob);
         await sender.send(chat, {
           bubbles: [
             job
@@ -2440,7 +2570,7 @@ async function onMessage(event) {
         return;
       }
       if (!/提醒/.test(text) && cmd?.action === 'list') {
-        const jobs = listJobs().filter((j) => j.channel === 'qq' && j.status === 'pending');
+        const jobs = listJobs().filter((j) => accessibleJob(j) && j.status === 'pending');
         await sender.send(chat, {
           bubbles: [
             jobs.length
@@ -2456,9 +2586,23 @@ async function onMessage(event) {
         return;
       }
       if (cmd?.action === 'send' && cmd.names.length) {
+        if (!isOwner && /(?:发给|转发给|转给|传给|告诉|转告|带话|捎句话)/.test(text) &&
+            cmd.names.some(name => resolveQQTarget(name)?.uin !== ownerQQ)) {
+          await sender.send(chat, { bubbles: ['好友只能给老板传话。'] });
+          return;
+        }
         const wantsMedia = !cmd.content || /(文件|图片|这份|这个|刚才|附件|材料)/.test(cmd.content);
         let media = null;
-        if (wantsMedia) {
+        if (!isOwner && files.length === 1 && cmd.names.every(name => resolveQQTarget(name)?.uin === ownerQQ)) {
+          try {
+            const file = await fileReader.download(onebot, files[0]);
+            if (!file?.path) throw new Error();
+            media = { type: 'file', path: file.path, name: file.name || files[0].name };
+          } catch {
+            await sender.send(chat, { bubbles: ['附件没有收到，请重新发送。'] });
+            return;
+          }
+        } else if (wantsMedia) {
           let m = lastQQMedia.get(chat.key);
           const before = m?.at || 0;
           if (!m || Date.now() - before > 5000) {
@@ -2493,6 +2637,7 @@ async function onMessage(event) {
             }
           } else if (cmd.isSchedule) {
             const job = addJob({
+              senderName: relaySenderName(event.user_id, senderName, ownerQQ),
               channel: 'qq',
               from: String(event.user_id),
               targets,
@@ -2510,26 +2655,26 @@ async function onMessage(event) {
             });
             return;
           } else {
-            let sentCount = 0;
+            const sentNames = [];
             for (const t of targets) {
               try {
                 if (media) {
                   if (media.type === 'image') await sendQQImage(t.uin, media.path, media.name);
                   else await sendQQFile(t.uin, media.path, media.name);
                 }
-                if (cmd.content) await notifyFriend(t.uin, cmd.content);
-                sentCount++;
+                if (cmd.content) await notifyFriend(t.uin, attributedRelay(relaySenderName(event.user_id, senderName, ownerQQ), cmd.content));
+                sentNames.push(t.name);
               } catch (err) {
                 missing.push(`${t.name}（${err.message}）`);
               }
             }
             logger.info(
-              `QQ 传话已发送：${sentCount}/${targets.length} → ${targets.map((t) => t.name).join('、')}` +
+              `QQ 传话已发送：${sentNames.length}/${targets.length} → ${targets.map((t) => t.name).join('、')}` +
                 `${media ? `，附件《${media.name}》` : ''}${missing.length ? `；失败：${missing.join('、')}` : ''}`,
             );
             await sender.send(chat, {
               bubbles: [
-                `已发给 ${targets.map((t) => t.name).join('、')}。${missing.length ? `\n失败：${missing.join('、')}` : ''}`,
+                `${sentNames.length ? '已发给 ' + sentNames.join('、') : '未发送'}。${missing.length ? `\n失败：${missing.join('、')}` : ''}`,
               ],
             });
             return;
@@ -2541,7 +2686,7 @@ async function onMessage(event) {
   }
 
   const forwardMatch =
-    isPrivate && String(event.user_id) === String(cfg.access?.ownerQQ)
+    !qqRelayChatOnly && isPrivate && String(event.user_id) === String(cfg.access?.ownerQQ)
       ? /(?:传给|转给|发给)\s*([^\s，。,.!?！？]{1,24})/.exec(String(text || ''))
       : null;
   if (forwardMatch && !files.length) {
@@ -2742,7 +2887,7 @@ async function onMessage(event) {
     }
   }
 
-  if (files.length && await handlePendingRelayFile({ chat, event, files })) return;
+  if (files.length && isPrivate && canRelay(event.user_id, cfg, qqFriend) && await handlePendingRelayFile({ chat, event, files })) return;
 
   // 文件默认只落盘/转发；明确要“总结/看看/解析”才读正文
   // 收到文件就自动读正文；只有“转给某人”才走转发分支，不再先发收件提示。
@@ -2867,7 +3012,7 @@ async function onMessage(event) {
         // 自动转发默认关闭；只有把 access.forwardFiles 设为 true 才会对白名单广播
         if (
           cfg.access?.forwardFiles === true &&
-          isPrivate &&
+          isPrivate && String(event.user_id) === String(cfg.access.ownerQQ) &&
           /\.(docx|pptx|xlsx|doc|ppt|xls|pdf)$/i.test(name) &&
           r.path &&
           fs.existsSync(r.path)
@@ -3301,15 +3446,11 @@ async function onMessage(event) {
   }
 
   // 主人来了：把别人托她传的话带进上下文
-  let relayIds = [];
-  const ownerId = String(cfg.access?.ownerQQ || cfg.access?.adminQQ?.[0] || '');
+  const ownerId = String(cfg.access?.ownerQQ || '');
   if (isPrivate && ownerId && String(event.user_id) === ownerId) {
-    const pending = peekPending().slice(0, 5);
-    if (pending.length) {
-      const lines = pending.map((m) => `- ${m.name || m.from}（${m.from}）：${m.text}`);
-      body = `【系统提示：下面这些是别人托我转告你的话，回复时用口语自然转述，说明是谁说的，不要用列表】\n${lines.join('\n')}\n\n${body}`;
-      relayIds = pending.map((m) => m.id);
-      logger.info(`有 ${pending.length} 条传话要转告主人`);
+    for (const item of peekPending().slice(0, 5)) {
+      try { await notifyOwnerRelay(item); }
+      catch (err) { logger.warn(`补送 QQ 传话未确认：${err.message}`); }
     }
   }
 
@@ -3323,6 +3464,7 @@ async function onMessage(event) {
   const peerName = String(senderInfo.card || senderInfo.nickname || event.user_id);
   const meta = {
     scene: isPrivate ? '私聊' : '群聊',
+    qqFriend,
     senderId: event.user_id,
     peerName: isPrivate ? peerName : `${peerName}（群友）`,
     groupName: isPrivate ? '' : await groupName(event.group_id),
@@ -3347,6 +3489,7 @@ async function onMessage(event) {
         userText: body,
         images: effectiveImages,
         imageDescription: userSay,
+        replyOnly: qqRelayChatOnly,
         meta,
         onProgress: async (ev) => {
           if (ev.type === 'draw_start') {
@@ -3456,7 +3599,6 @@ async function onMessage(event) {
       await sender.send(chat, result, {
         quoteId: isPrivate && cfg.chat?.quoteReply ? event.message_id : undefined,
       });
-      if (relayIds.length) markDelivered(relayIds);
       for (const v of result.videos ?? []) {
         sender
           .sendVideo(chat, v.file, v.name, pick(['视频来啦～', '找到啦，发你看看', '给你搬过来了～']))
